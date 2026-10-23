@@ -76,7 +76,7 @@ dhinesh-portfolio/
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/<GITHUB_USERNAME>/dhinesh-portfolio.git
+git clone https://github.com/dhineshkumar-devx/dhinesh-portfolio.git
 cd dhinesh-portfolio
 ```
 
