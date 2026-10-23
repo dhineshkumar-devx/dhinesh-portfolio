@@ -9,7 +9,7 @@
 
 > A personal portfolio built with React 19, Tailwind CSS v4, and Framer Motion, presenting real client projects, internship experience, and technical proficiencies.
 
-🔗 **Live Portfolio:** [<PORTFOLIO_URL>](<PORTFOLIO_URL>)
+🔗 **Live Portfolio:** [https://dhinesh-kumar.vercel.app/](https://dhinesh-kumar.vercel.app/)
 
 ---
 
