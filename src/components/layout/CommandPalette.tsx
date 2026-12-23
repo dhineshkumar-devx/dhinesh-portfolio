@@ -12,7 +12,6 @@ import {
   Mail,
   Moon,
   Search,
-  ShieldCheck,
   Sparkles,
   Sun,
   User,
@@ -67,7 +66,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       { id: "p-ai", label: "AI Laboratory", subtitle: "AI Portfolio Assistant & developer terminal", group: "Pages", keywords: "ai lab assistant terminal", icon: Sparkles, run: () => go("/ai-lab") },
       { id: "p-certs", label: "Certifications", subtitle: "IBM AI Agents, Naan Mudhalvan, Ziga & more", group: "Pages", keywords: "certifications credentials ibm", icon: Award, run: () => go("/certifications") },
       { id: "p-contact", label: "Contact", subtitle: "Send an enquiry or connect", group: "Pages", keywords: "contact email message hire", icon: Mail, run: () => go("/contact") },
-      { id: "p-admin", label: "Admin Portal", subtitle: "Protected CMS dashboard login", group: "Pages", keywords: "admin dashboard login", icon: ShieldCheck, run: () => go("/admin/login") },
     ];
 
     const projectItems: PaletteItem[] = projects.map((p) => ({

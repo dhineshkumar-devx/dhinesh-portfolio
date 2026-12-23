@@ -431,10 +431,10 @@ export const verifiedProjects: ProjectItem[] = [
   },
   {
     slug: "dhinesh-developer-platform",
-    title: "Dhinesh Kumar Developer Platform",
-    tagline: "Multi-Page Personal Identity Platform, AI Assistant & Admin CMS",
+      title: "Dhinesh Kumar Developer Platform",
+    tagline: "Multi-Page Personal Identity Platform & Multilingual AI Assistant",
     description:
-      "Full-stack personal engineering and Google Search identity platform built with React 19, TypeScript, React Router, Framer Motion, Express, Prisma, and PostgreSQL — featuring route-level SEO, Schema.org Person structured data, an interactive AI Lab, Ctrl+K command palette, and protected Admin CMS.",
+      "Multi-page personal engineering and Google Search identity platform built with React 19, TypeScript, React Router, Framer Motion, Tailwind CSS, and Vite — featuring route-level SEO, Schema.org Person structured data, a multilingual AI Portfolio Assistant, developer terminal, and Ctrl+K command palette.",
     overview:
       "Upgraded from a single-page portfolio into a modular multi-page developer platform with route-level code splitting, pre-rendered route metadata, structured JSON-LD identity graphs, backend validation, security headers, and dynamic content management.",
     problemStatement:
@@ -468,8 +468,8 @@ export const verifiedProjects: ProjectItem[] = [
     features: [
       "Multi-Page Routing with Pre-Rendered Route Metadata",
       "Schema.org Person, WebSite, Breadcrumb & Article JSON-LD",
-      "AI Portfolio Assistant, Terminal & Ctrl+K Palette",
-      "HTTP-Only Cookie Admin Dashboard & Prisma CMS",
+      "Multilingual AI Portfolio Assistant, Terminal & Ctrl+K Palette",
+      "Security-Hardened Headers, Zod v4 Validation & Reduced Motion",
     ],
     image: "/og-image.png",
     gallery: [],

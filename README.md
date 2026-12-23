@@ -28,7 +28,6 @@
 | `/ai-lab` | Grounded AI Portfolio Assistant, developer terminal & AI experiments |
 | `/certifications` | Verified certificates (IBM AI Agents, Ziga Infotech, Naan Mudhalvan, Brand Monk, Infosys) |
 | `/contact` | Zod v4-validated, rate-limited enquiry form with honeypot spam defense |
-| `/admin/login` & `/admin/dashboard` | Protected CMS portal (`noindex, nofollow`, HTTP-only cookies & PostgreSQL) |
 
 ---
 

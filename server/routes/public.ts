@@ -42,6 +42,7 @@ const contactSchema = z.object({
 
 const aiChatSchema = z.object({
   question: z.string().trim().min(2, "Please enter a question").max(400),
+  language: z.enum(["auto", "en", "ta", "hi", "es", "fr", "de"]).optional(),
 });
 
 publicRouter.get("/health", async (_req, res) => {
@@ -171,6 +172,6 @@ publicRouter.post("/ai/chat", aiLimiter, async (req, res) => {
   }
 
   const cleanQuestion = sanitizePlainText(parsed.data.question);
-  const reply = await generatePortfolioReply(cleanQuestion);
+  const reply = await generatePortfolioReply(cleanQuestion, parsed.data.language ?? "auto");
   res.json(reply);
 });

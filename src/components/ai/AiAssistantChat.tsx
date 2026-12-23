@@ -1,14 +1,26 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Bot, Mic, MicOff, Send, ShieldCheck, Sparkles, User, Volume2 } from "lucide-react";
 import {
-  verifiedCertifications,
-  verifiedEducation,
-  verifiedExperiences,
-  verifiedProfile,
-  verifiedProjects,
-  verifiedSkillGroups,
-} from "../../../shared/verifiedData";
+  Bot,
+  Check,
+  Copy,
+  Globe,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Volume2,
+} from "lucide-react";
+import {
+  answerPortfolioQuestion,
+  LANGUAGE_LABELS,
+  LANGUAGE_TTS_LOCALES,
+  type ResolvedLanguage,
+  type SupportedLanguage,
+} from "../../../shared/portfolioAi";
 
 interface ChatMessage {
   id: string;
@@ -16,79 +28,117 @@ interface ChatMessage {
   content: string;
   sources?: string[];
   mode?: string;
+  language?: ResolvedLanguage;
+  followUps?: string[];
 }
 
-const SUGGESTED_QUESTIONS = [
-  "Who is Dhinesh?",
-  "What technologies does he use?",
-  "Explain his projects",
-  "What internships has he completed?",
-  "What certifications does he hold?",
+const LANGUAGE_OPTIONS: SupportedLanguage[] = ["auto", "en", "ta", "hi", "es", "fr", "de"];
+
+const INITIAL_SUGGESTIONS = [
+  "Who is Dhinesh Kumar?",
+  "Tell me about SIGNOVA AI",
+  "தினேஷ் குமார் யார்?",
+  "दिनेश के प्रोजेक्ट्स बताओ",
+  "Skills & tech stack",
   "How can I contact him?",
 ];
 
-function localVerifiedFallback(question: string): { answer: string; sources: string[] } {
-  const q = question.toLowerCase();
-  if (/(who|about|dhinesh|education|college)/.test(q)) {
-    return {
-      answer: `${verifiedProfile.name} is a ${verifiedProfile.role} pursuing ${verifiedEducation[0].degree} at ${verifiedEducation[0].institution}. He builds full-stack React, Node.js, PostgreSQL applications and computer vision / LLM systems.`,
-      sources: ["Verified Profile", "Education"],
-    };
-  }
-  if (/(tech|skill|stack|language|database)/.test(q)) {
-    return {
-      answer: verifiedSkillGroups
-        .map((g) => `${g.category}: ${g.skills.map((s) => s.name).join(", ")}`)
-        .join(" | "),
-      sources: ["Skills Matrix"],
-    };
-  }
-  if (/(intern|experience|ziga|techno)/.test(q)) {
-    return {
-      answer: verifiedExperiences
-        .map((e) => `${e.role} at ${e.company} (${e.period}): ${e.summary}`)
-        .join("\n\n"),
-      sources: ["Experience"],
-    };
-  }
-  if (/(cert|ibm|naan|infosys|brand)/.test(q)) {
-    return {
-      answer: verifiedCertifications
-        .map((c) => `• ${c.title} — ${c.organization} (${c.issueDate})`)
-        .join("\n"),
-      sources: ["Certifications"],
-    };
-  }
-  if (/(contact|email|github|linkedin|hire)/.test(q)) {
-    return {
-      answer: `Email: ${verifiedProfile.email} | GitHub: ${verifiedProfile.githubUrl} | LinkedIn: ${verifiedProfile.linkedinUrl}`,
-      sources: ["Contact"],
-    };
-  }
-  return {
-    answer: verifiedProjects
-      .map((p) => `• ${p.title} (${p.status}): ${p.description}`)
-      .join("\n\n"),
-    sources: ["Verified Projects"],
-  };
+/** Safe inline renderer supporting **bold**, `code`, and http(s) URLs without dangerouslySetInnerHTML. */
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-[var(--text)]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-[var(--bg)] px-1 py-0.5 font-mono-tech text-[0.9em] text-cyan-500 dark:text-cyan-300"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all text-cyan-500 underline decoration-cyan-500/40 underline-offset-2 hover:text-cyan-400"
+        >
+          {part}
+        </a>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic opacity-90">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return part;
+  });
 }
 
+function renderMessageContent(content: string): ReactNode {
+  const blocks = content.split(/\n\n+/);
+  return (
+    <div className="space-y-2.5">
+      {blocks.map((block, bIdx) => {
+        const lines = block.split("\n");
+        if (lines.every((l) => /^[-•]\s+/.test(l.trim()))) {
+          return (
+            <ul key={bIdx} className="list-disc space-y-1 pl-4">
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>{renderInline(line.trim().replace(/^[-•]\s+/, ""))}</li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={bIdx} className="whitespace-pre-line">
+            {renderInline(block)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+const WELCOME_MSG: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Hello! I'm **Dhinesh Kumar's AI Portfolio Assistant**.\n\nAsk me anything about Dhinesh's roles (**Java Developer | AI Engineer & Architect | DevOps Engineer**), projects, skills, education, internships, certifications, articles, or contact details — in **English, தமிழ், हिन्दी, Español, Français, or Deutsch** (including Tanglish & Hinglish)!",
+  sources: ["Verified Portfolio AI"],
+  mode: "multilingual-ready",
+  language: "en",
+  followUps: INITIAL_SUGGESTIONS,
+};
+
 export function AiAssistantChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Hello! I'm Dhinesh's verified AI Portfolio Assistant. Ask me about his internships, real production projects, tech stack, certifications, or how to reach him.",
-      sources: ["Verified Portfolio Index"],
-      mode: "ready",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
+  const [language, setLanguage] = useState<SupportedLanguage>("auto");
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const msgCounterRef = useRef(0);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, loading]);
 
   const askQuestion = async (raw: string) => {
     const trimmed = raw.trim();
@@ -108,18 +158,17 @@ export function AiAssistantChat() {
       const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, language }),
       });
 
-      if (!response.ok) {
-        const err = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(err.error || "API unavailable");
-      }
+      if (!response.ok) throw new Error("API unavailable");
 
       const data = (await response.json()) as {
         answer: string;
         sources?: string[];
         mode?: string;
+        language?: ResolvedLanguage;
+        followUps?: string[];
       };
 
       msgCounterRef.current += 1;
@@ -131,19 +180,23 @@ export function AiAssistantChat() {
           content: data.answer,
           sources: data.sources,
           mode: data.mode,
+          language: data.language,
+          followUps: data.followUps,
         },
       ]);
     } catch {
-      const fallback = localVerifiedFallback(trimmed);
+      const local = answerPortfolioQuestion(trimmed, language);
       msgCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${msgCounterRef.current}`,
           role: "assistant",
-          content: fallback.answer,
-          sources: fallback.sources,
-          mode: "client-verified-rag",
+          content: local.answer,
+          sources: local.sources,
+          mode: `verified-ai (${local.language.toUpperCase()})`,
+          language: local.language,
+          followUps: local.followUps,
         },
       ]);
     } finally {
@@ -156,11 +209,32 @@ export function AiAssistantChat() {
     void askQuestion(question);
   };
 
+  const copyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard?.writeText(text.replaceAll("**", ""));
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const resetChat = () => {
+    window.speechSynthesis?.cancel();
+    setMessages([WELCOME_MSG]);
+    setVoiceStatus("");
+  };
+
   const startVoiceInput = () => {
     const SpeechRecognitionCtor =
-      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
-        .SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+      (
+        window as unknown as {
+          SpeechRecognition?: new () => unknown;
+          webkitSpeechRecognition?: new () => unknown;
+        }
+      ).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown })
+        .webkitSpeechRecognition;
 
     if (!SpeechRecognitionCtor) {
       setVoiceStatus("Voice recognition is not supported in this browser.");
@@ -177,15 +251,13 @@ export function AiAssistantChat() {
       start: () => void;
     };
 
-    recognition.lang = "en-US";
+    recognition.lang = language === "auto" ? "en-IN" : LANGUAGE_TTS_LOCALES[language];
     recognition.interimResults = false;
     recognition.onstart = () => {
       setListening(true);
       setVoiceStatus("Listening...");
     };
-    recognition.onend = () => {
-      setListening(false);
-    };
+    recognition.onend = () => setListening(false);
     recognition.onerror = () => {
       setListening(false);
       setVoiceStatus("Voice input cancelled or unavailable.");
@@ -200,54 +272,74 @@ export function AiAssistantChat() {
     recognition.start();
   };
 
-  const speakText = (text: string) => {
+  const speakText = (text: string, msgLang?: ResolvedLanguage) => {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const clean = text.replace(/\*\*/g, "").replace(/`/g, "");
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = LANGUAGE_TTS_LOCALES[msgLang ?? "en"];
     utterance.rate = 1;
     window.speechSynthesis.speak(utterance);
   };
 
+  const activeSuggestions = messages[messages.length - 1]?.followUps ?? INITIAL_SUGGESTIONS;
+
   return (
     <div className="glass-panel flex flex-col overflow-hidden rounded-3xl shadow-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-6 py-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 text-white shadow-md">
             <Bot size={20} />
           </span>
           <div>
-            <h3 className="font-display text-base font-bold text-[var(--text)]">
+            <h2 className="font-display text-base font-bold text-[var(--text)]">
               AI Portfolio Assistant
-            </h3>
+            </h2>
             <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
-              Grounded exclusively on verified portfolio &amp; resume records
+              Multilingual · Grounded on verified portfolio facts
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono-tech text-[11px] text-emerald-500 dark:text-emerald-300">
-          <ShieldCheck size={13} />
-          Prompt-Guarded
-        </span>
-      </div>
-
-      <div className="border-b border-[var(--border)] bg-[var(--bg)]/50 px-5 py-3">
-        <div className="flex flex-wrap gap-2">
-          {SUGGESTED_QUESTIONS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => void askQuestion(item)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
-            >
-              <Sparkles size={11} className="text-violet-400" />
-              {item}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-emerald-500 dark:text-emerald-300">
+            <ShieldCheck size={12} />
+            Prompt-Guarded
+          </span>
+          <button
+            type="button"
+            onClick={resetChat}
+            aria-label="Reset conversation"
+            title="Clear chat"
+            className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
+          >
+            <RotateCcw size={14} />
+          </button>
         </div>
       </div>
 
-      <div className="h-[380px] space-y-4 overflow-y-auto p-5">
+      {/* Language Selector Strip */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--bg)]/40 px-5 py-2.5">
+        <Globe size={13} className="mr-1 text-cyan-400" />
+        {LANGUAGE_OPTIONS.map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLanguage(code)}
+            className={`rounded-full px-2.5 py-1 font-mono-tech text-[11px] transition ${
+              language === code
+                ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white"
+                : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-cyan-400 hover:text-[var(--text)]"
+            }`}
+          >
+            {LANGUAGE_LABELS[code]}
+          </button>
+        ))}
+      </div>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="h-[400px] space-y-4 overflow-y-auto p-5">
         {messages.map((msg) => {
           const isUser = msg.role === "user";
           return (
@@ -264,15 +356,16 @@ export function AiAssistantChat() {
               )}
 
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-[86%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   isUser
                     ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white"
-                    : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text)]"
+                    : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                 }`}
               >
-                <p className="whitespace-pre-line">{msg.content}</p>
+                {isUser ? <p className="whitespace-pre-line">{msg.content}</p> : renderMessageContent(msg.content)}
+
                 {!isUser && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
                     <div className="flex flex-wrap gap-1.5">
                       {msg.sources?.map((s) => (
                         <span
@@ -288,14 +381,24 @@ export function AiAssistantChat() {
                         </span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => speakText(msg.content)}
-                      aria-label="Read response aloud"
-                      className="text-[var(--text-muted)] hover:text-cyan-400"
-                    >
-                      <Volume2 size={14} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void copyMessage(msg.id, msg.content)}
+                        aria-label="Copy response"
+                        className="text-[var(--text-muted)] hover:text-cyan-400"
+                      >
+                        {copiedId === msg.id ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => speakText(msg.content, msg.language)}
+                        aria-label="Read response aloud"
+                        className="text-[var(--text-muted)] hover:text-cyan-400"
+                      >
+                        <Volume2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -312,11 +415,29 @@ export function AiAssistantChat() {
         {loading && (
           <div className="flex items-center gap-2 font-mono-tech text-xs text-cyan-400">
             <span className="h-2 w-2 animate-ping rounded-full bg-cyan-400" />
-            Synthesizing verified response...
+            Thinking in verified portfolio context...
           </div>
         )}
       </div>
 
+      {/* Dynamic Follow-Up Chips */}
+      <div className="border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-3">
+        <div className="flex flex-wrap gap-2">
+          {activeSuggestions.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => void askQuestion(item)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
+            >
+              <Sparkles size={11} className="text-violet-400" />
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Composer */}
       <form
         onSubmit={handleSubmit}
         className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/80 p-4"
@@ -329,8 +450,9 @@ export function AiAssistantChat() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about Dhinesh's projects, internships, tech stack, or AI experience..."
+            placeholder="Ask in English, தமிழ், हिन्दी, Español, Français, Deutsch..."
             maxLength={400}
+            aria-label="Ask the AI Portfolio Assistant"
             className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
           />
           <button

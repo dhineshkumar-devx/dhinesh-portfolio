@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUp, Mail, ShieldCheck } from "lucide-react";
+import { ArrowUp, Mail } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { usePortfolio } from "../../context/PortfolioContext";
 
@@ -81,12 +81,6 @@ export function Footer() {
                 <a href="/sitemap.xml" className="hover:text-cyan-400">
                   Sitemap
                 </a>
-              </li>
-              <li>
-                <Link to="/admin/login" className="inline-flex items-center gap-1.5 hover:text-violet-400">
-                  <ShieldCheck size={14} />
-                  Admin Portal
-                </Link>
               </li>
             </ul>
           </div>

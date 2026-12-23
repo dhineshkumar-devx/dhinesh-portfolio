@@ -46,8 +46,8 @@ export default function AiLabPage() {
         <SectionHeading
           as="h1"
           eyebrow="AI Laboratory"
-          title="Interactive Intelligence & Developer Shell"
-          description="Query Dhinesh's verified portfolio knowledge base, run commands in the browser terminal, and inspect real computer vision & agentic AI pipelines."
+          title="Multilingual AI Assistant & Developer Shell"
+          description="Ask anything about Dhinesh Kumar's verified portfolio in English, Tamil, Hindi, Spanish, French, or German — plus an interactive developer terminal and AI project showcase."
         />
 
         <div className="mb-8 flex items-start gap-3 rounded-2xl border border-cyan-500/25 bg-cyan-500/5 p-4 text-xs text-[var(--text-secondary)]">

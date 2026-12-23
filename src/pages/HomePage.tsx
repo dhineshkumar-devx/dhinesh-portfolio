@@ -39,7 +39,7 @@ const TECH_MARQUEE = [
 ];
 
 export default function HomePage() {
-  const { profile, projects, skillGroups, experiences, certifications } = usePortfolio();
+  const { profile, projects, skillGroups, experiences } = usePortfolio();
   const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
 
   return (
@@ -165,58 +165,19 @@ export default function HomePage() {
               transition={{ duration: 0.55, delay: 0.1 }}
               className="relative lg:col-span-5"
             >
-              <div className="glass-panel relative mx-auto max-w-md overflow-hidden rounded-[2rem] p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
-                  <div>
-                    <p className="font-mono-tech text-[11px] uppercase tracking-widest text-cyan-400">
-                      Developer Identity
-                    </p>
-                    <p className="font-display text-lg font-bold text-[var(--text)]">
-                      {profile.name}
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-mono-tech text-[11px] text-cyan-400">
-                    B.Tech IT
-                  </span>
-                </div>
-
-                <div className="relative mt-5 flex justify-center">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-4 rounded-full bg-gradient-to-tr from-cyan-500/25 to-violet-500/25 blur-2xl"
-                  />
+              <div className="relative mx-auto flex max-w-md items-center justify-center p-4">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-6 rounded-full bg-gradient-to-tr from-cyan-500/30 via-sky-500/15 to-violet-500/30 blur-3xl"
+                />
+                <div className="glass-panel relative rounded-full p-3 shadow-2xl">
                   <img
                     src="/images/dhinesh-kumar.jpg"
                     alt="Dhinesh Kumar — Java Developer, AI Engineer & Architect, DevOps Engineer"
-                    width={1024}
-                    height={1024}
-                    className="relative h-64 w-64 rounded-full border-2 border-cyan-400/40 object-cover object-top shadow-xl sm:h-72 sm:w-72"
+                    width={1254}
+                    height={1254}
+                    className="h-72 w-72 rounded-full border-2 border-cyan-400/40 object-cover object-top shadow-xl sm:h-80 sm:w-80 lg:h-[21rem] lg:w-[21rem]"
                   />
-                </div>
-
-                <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 p-3">
-                    <div className="font-display text-xl font-bold text-cyan-400">
-                      {projects.length}
-                    </div>
-                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Projects
-                    </div>
-                  </div>
-                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 p-3">
-                    <div className="font-display text-xl font-bold text-violet-400">2</div>
-                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Internships
-                    </div>
-                  </div>
-                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 p-3">
-                    <div className="font-display text-xl font-bold text-emerald-400">
-                      {certifications.length}
-                    </div>
-                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Credentials
-                    </div>
-                  </div>
                 </div>
               </div>
             </motion.div>
