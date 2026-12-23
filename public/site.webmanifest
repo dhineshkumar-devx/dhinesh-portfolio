@@ -1,0 +1,17 @@
+{
+  "name": "Dhinesh Kumar — Software Developer Portfolio",
+  "short_name": "Dhinesh Kumar",
+  "description": "Software developer specializing in full-stack web development, AI-powered applications, modern web technologies and user-focused digital experiences.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

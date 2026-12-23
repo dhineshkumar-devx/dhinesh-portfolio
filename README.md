@@ -1,103 +1,78 @@
-# 🚀 Personal Developer Portfolio
+# Dhinesh Kumar — Personal Portfolio & Google Search Identity Platform
 
-[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Vite](https://img.shields.io/badge/Vite-8.1-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-12.4-FF0055?style=flat&logo=framer&logoColor=white)](https://www.framer.com/motion/)
-[![Lenis](https://img.shields.io/badge/Lenis-Smooth_Scroll-000000?style=flat)](https://github.com/darkroomengineering/lenis)
+[![Express](https://img.shields.io/badge/Express-5-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat&logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> A personal portfolio built with React 19, Tailwind CSS v4, and Framer Motion, presenting real client projects, internship experience, and technical proficiencies.
+> Multi-page software developer portfolio and Google Search identity platform for **Dhinesh Kumar** (`Dhinesh Kumar G`), built with React 19, TypeScript, React Router, Framer Motion, Express, Prisma, and PostgreSQL.
 
-🔗 **Live Portfolio:** [https://dhinesh-kumar.vercel.app/](https://dhinesh-kumar.vercel.app/)
-
----
-
-## 🌟 Highlights & Features
-
-- **Modern Architecture**: Built on React 19 and Vite 8 with zero legacy baggage.
-- **Tailwind CSS v4 Engine**: Utilizes the modern CSS-first configuration and lightning-fast compile times.
-- **Lenis Smooth Scroll**: Cinema-grade inertia scrolling for a refined user experience.
-- **Dynamic Theming**: Custom dark/light mode toggle with theme persistence.
-- **Project Showcase**: Detailed cards showcasing live production apps, architectures, and source code repositories.
-- **Verified Credentials**: Dedicated career timeline featuring internships at Ziga Infotech and Techno Hacks, alongside certifications with verifiable credential IDs.
-- **Performance & SEO**: Optimized asset loading, responsive imagery, and clean semantic markup.
+**Live Portfolio:** [https://dhinesh-kumar.vercel.app/](https://dhinesh-kumar.vercel.app/)
 
 ---
 
-## 📸 Screenshots & Preview
+## Architecture & Routes
 
-<!-- Screenshot Placeholder: Portfolio Hero Section -->
-```
-+-----------------------------------------------------------------------------------+
-| [Screenshot Placeholder] Modern Hero Section with Typing Animation                |
-| Visual: Dark-mode hero with animated headline, social links & call-to-action      |
-+-----------------------------------------------------------------------------------+
-```
-
-<!-- Screenshot Placeholder: Projects Grid -->
-```
-+-----------------------------------------------------------------------------------+
-| [Screenshot Placeholder] Interactive Project Showcase                             |
-| Visual: Feature cards with tech stack badges, live demo links & code links        |
-+-----------------------------------------------------------------------------------+
-```
-
----
-
-## 📁 Repository Structure
-
-```
-dhinesh-portfolio/
-├── public/                          # Static assets and project imagery
-├── src/
-│   ├── assets/                      # Icons, SVG vectors, profile media
-│   ├── components/                  # UI components (Hero, Navbar, Footer, Theme)
-│   ├── context/                     # ThemeContext (Dark/Light mode)
-│   ├── data/                        # Experience, project metadata, and skills
-│   ├── sections/                    # Page sections (About, Skills, Projects, Experience)
-│   ├── styles/                      # Global theme styles
-│   ├── App.jsx                      # Root application component
-│   └── main.jsx
-├── package.json
-├── vite.config.js
-└── README.md
-```
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Professional identity, featured work, core capabilities & navigation |
+| `/about` | Verified biography, education (UCE Villupuram), interests & career snapshot |
+| `/projects` | Filterable showcase of verified client & AI projects |
+| `/projects/:slug` | Detailed case studies with architecture, features, screenshots & links |
+| `/skills` | Organized technical skills with animated proficiency visualizations |
+| `/experience` | Verified internships (Zigainfotech Chennai, TechnoHacks Solutions) & client deliveries |
+| `/articles` | Original technical articles (legacy `/blog` URLs redirect here cleanly) |
+| `/articles/:slug` | Article detail pages with `TechArticle` structured data & safe markdown rendering |
+| `/ai-lab` | Grounded AI Portfolio Assistant, developer terminal & AI experiments |
+| `/certifications` | Verified certificates (IBM AI Agents, Ziga Infotech, Naan Mudhalvan, Brand Monk, Infosys) |
+| `/contact` | Zod-validated, rate-limited enquiry form with honeypot spam defense |
+| `/admin/login` & `/admin/dashboard` | Protected CMS portal (`noindex, nofollow`, HTTP-only cookies & PostgreSQL) |
 
 ---
 
-## 🚀 Quick Start Guide
+## Technical SEO & Google Search Identity
 
-### Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **npm**: v9.0.0 or higher
+- **Homepage Title**: `Dhinesh Kumar | Software Developer & AI Enthusiast`
+- **Unique Per-Route Metadata**: Dynamic `<title>`, `<meta name="description">`, canonical URLs, Open Graph, and Twitter Card tags via `PageMeta`.
+- **Schema.org JSON-LD `@graph`**: Consistent `Person` (`#person`, `alternateName: "Dhinesh Kumar G"`), `WebSite` (`#website`), `WebPage`/`ProfilePage`/`AboutPage`/`CollectionPage`/`ContactPage`, `BreadcrumbList`, `SoftwareSourceCode`, and `TechArticle` structured data.
+- **Build-Time Pre-Rendered Route HTML & Sitemap**: `scripts/generate-seo-files.mjs` automatically runs on `npm run build`, outputting `public/sitemap.xml`, `dist/sitemap.xml` (with accurate `<lastmod>` dates), and route-specific `dist/<route>/index.html` files with exact meta tags and JSON-LD for crawlers and social link previews.
+- **Robots & Clean URLs**: `public/robots.txt` allows public pages/assets and disallows `/admin/` and `/api/`. `vercel.json` enforces `"cleanUrls": true` and `"trailingSlash": false` to prevent duplicate URLs.
 
-### Installation
+> **Note:** Search indexing, rankings, and Knowledge Panel eligibility are determined independently by Google. This platform provides the clean technical foundation and verified entity consistency required for discovery.
 
-1. Clone the repository:
-```bash
-git clone https://github.com/dhineshkumar-devx/dhinesh-portfolio.git
-cd dhinesh-portfolio
-```
+---
 
-2. Install dependencies:
+## Security & Backend Highlights
+
+- **HTTP-Only Cookie Sessions**: Admin authentication hashes passwords with `bcryptjs` and persists hashed session tokens in PostgreSQL (`Session` model).
+- **Strict Input Validation**: `zod` schemas validate contact enquiries, AI queries, auth payloads, and admin mutations.
+- **Hardened Headers & Rate Limiting**: `helmet`, strict `cors`, `express-rate-limit`, request size caps (`100kb`), and CSP/security headers in `vercel.json`.
+- **Grounded AI Assistant**: Sanitizes prompts, blocks injection attempts, and uses verified portfolio records (with optional server-side `GEMINI_API_KEY` support).
+
+---
+
+## Local Setup & Verification
+
+1. Install dependencies:
 ```bash
 npm install
 ```
 
-3. Run locally:
+2. Configure environment variables (optional for static preview; required for PostgreSQL/Admin):
 ```bash
-npm run dev
+cp .env.example .env
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-4. Build for production:
+3. Run verification checks:
 ```bash
+npm run lint
 npm run build
+npm test
 ```
 
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+4. Generate SEO files manually without rebuilding:
+```bash
+npm run seo:generate
+```
