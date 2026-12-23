@@ -24,7 +24,7 @@ const loginLimiter = rateLimit({
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email().max(120),
+  email: z.string().trim().max(120).pipe(z.email()),
   password: z.string().min(8).max(128),
 });
 

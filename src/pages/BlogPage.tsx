@@ -33,7 +33,7 @@ export default function BlogPage() {
     <>
       <PageMeta
         title="Technical Articles"
-        description="Original technical articles and architecture notes by Dhinesh Kumar covering full-stack systems, AI pipelines, computer vision, and application security."
+        description="Original technical articles and architecture notes by Dhinesh Kumar covering backend systems, AI pipelines, computer vision, DevOps practices, and application security."
         path="/articles"
         pageType="CollectionPage"
         breadcrumbs={[

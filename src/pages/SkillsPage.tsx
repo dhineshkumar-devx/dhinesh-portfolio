@@ -8,21 +8,21 @@ import { usePortfolio } from "../context/PortfolioContext";
 const FOCUS_AREAS = [
   {
     icon: Layers,
-    title: "Full Stack Web Development",
+    title: "Java & Backend Engineering",
     description:
-      "End-to-end applications built with React.js, Node.js, Express.js, TypeScript, REST APIs, PostgreSQL, and MySQL.",
+      "Core Java, Node.js, Express.js, Python FastAPI, REST APIs, relational data modeling with PostgreSQL & MySQL, and structured validation.",
   },
   {
     icon: Cpu,
-    title: "AI-Powered Applications",
+    title: "AI Engineering & Architecture",
     description:
-      "Applied computer vision (MediaPipe Holistic), PyTorch sequence pipelines, FastAPI backends, and neural text-to-speech tools.",
+      "Applied computer vision (MediaPipe Holistic), PyTorch sequence pipelines, neural TTS tools, and IBM-certified agentic AI/LLM workflow concepts.",
   },
   {
     icon: Terminal,
-    title: "Agentic AI & LLM Workflows",
+    title: "DevOps & Reliable Delivery",
     description:
-      "Grounded portfolio assistants, ReAct/LangGraph tool-use concepts backed by IBM Skills Network certification, and prompt guardrails.",
+      "Git/GitHub workflows, environment-separated secrets, Vercel production deployment, CSP/security headers, automated tests, and build pipelines.",
   },
   {
     icon: Palette,
@@ -58,7 +58,7 @@ export default function SkillsPage() {
     <>
       <PageMeta
         title="Technical Skills"
-        description="Explore the technical skills of Dhinesh Kumar: React.js, Node.js, JavaScript, PostgreSQL, MySQL, Java, C, Python, HTML, CSS, UI/UX Design, and AI-powered applications."
+        description="Explore the technical skills of Dhinesh Kumar across Java development, AI engineering & architecture, DevOps practices, databases, and modern web technologies."
         path="/skills"
         pageType="CollectionPage"
         breadcrumbs={[

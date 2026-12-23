@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { Award, BookOpen, Compass, Cpu, GraduationCap, MapPin, ShieldCheck } from "lucide-react";
-import dhineshIdPhoto from "../assets/images/dhinesh-profile.jpg";
 import { PageMeta } from "../components/common/PageMeta";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { usePortfolio } from "../context/PortfolioContext";
@@ -29,8 +28,8 @@ export default function AboutPage() {
   return (
     <>
       <PageMeta
-        title="About Dhinesh Kumar"
-        description="Learn about Dhinesh Kumar (Dhinesh Kumar G), a Software Developer and B.Tech Information Technology student at University College of Engineering, Villupuram."
+        title="About Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer"
+        description="Learn about Dhinesh Kumar (Dhinesh Kumar G) — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram."
         path="/about"
         pageType="AboutPage"
         breadcrumbs={[
@@ -63,12 +62,14 @@ export default function AboutPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               </div>
 
-              <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-[var(--border)] bg-slate-900">
-                  <img
-                    src={dhineshIdPhoto}
-                    alt="Dhinesh Kumar (Dhinesh Kumar G), Software Developer"
-                    className="h-full w-full object-cover"
-                  />
+              <div className="aspect-square overflow-hidden rounded-2xl border border-[var(--border)] bg-slate-900">
+                <img
+                  src="/images/dhinesh-kumar.jpg"
+                  alt="Dhinesh Kumar — Java Developer, AI Engineer & Architect, DevOps Engineer"
+                  width={1024}
+                  height={1024}
+                  className="h-full w-full object-cover object-top"
+                />
               </div>
 
               <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-4">
@@ -92,23 +93,27 @@ export default function AboutPage() {
               <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                 <p>
                   I am <strong>Dhinesh Kumar</strong> (also credited as{" "}
-                  <strong>Dhinesh Kumar G</strong>), a Software Developer and final-year{" "}
-                  <strong>B.Tech — Information Technology</strong> student at{" "}
+                  <strong>Dhinesh Kumar G</strong>) — a{" "}
+                  <strong>Java Developer</strong>,{" "}
+                  <strong>AI Engineer &amp; Architect</strong>, and{" "}
+                  <strong>DevOps Engineer</strong> pursuing final-year{" "}
+                  <strong>B.Tech — Information Technology</strong> at{" "}
                   <strong>University College of Engineering, Villupuram</strong> (A Constituent
-                  College of Anna University). My focus bridges full-stack web development, clean
-                  UI/UX design, relational databases, and practical AI-powered applications.
+                  College of Anna University). My engineering focus centers on reliable backend
+                  systems, relational databases, practical AI architectures, and modern deployment
+                  practices.
                 </p>
                 <p>
-                  Through my one-month offline Full Stack Web Development internship at{" "}
+                  Through my one-month offline internship at{" "}
                   <strong>Zigainfotech, Chennai</strong> and online internship at{" "}
-                  <strong>TechnoHacks Solutions</strong>, as well as live client websites for Dr.
-                  Arthi&apos;s Dentophilic Centre and ON OFF Dance Studio, I have gained hands-on
-                  experience delivering maintainable web systems.
+                  <strong>TechnoHacks Solutions</strong>, along with live client websites for Dr.
+                  Arthi&apos;s Dentophilic Centre and ON OFF Dance Studio, I have delivered real
+                  production web platforms from architecture through deployment.
                 </p>
                 <p>
-                  Alongside full-stack engineering with React.js, Node.js, PostgreSQL, and MySQL, I
-                  explore agentic AI and LLM-based applications—including{" "}
-                  <strong>SIGNOVA AI</strong>, CodeAlpha AI projects, and IBM Skills Network&apos;s{" "}
+                  Alongside Java, Python, PostgreSQL, and MySQL engineering, I design AI-powered
+                  and agentic LLM workflows—including <strong>SIGNOVA AI</strong>, CodeAlpha AI
+                  projects, and IBM Skills Network&apos;s{" "}
                   <em>Fundamentals of AI Agents</em> course.
                 </p>
               </div>

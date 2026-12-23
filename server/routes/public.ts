@@ -34,7 +34,7 @@ const aiLimiter = rateLimit({
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
-  email: z.string().trim().email("Please provide a valid email address").max(120),
+  email: z.string().trim().max(120).pipe(z.email("Please provide a valid email address")),
   subject: z.string().trim().min(3, "Subject must be at least 3 characters").max(140),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000),
   website: z.string().max(0).optional(), // Honeypot spam trap
@@ -120,7 +120,7 @@ publicRouter.post("/contact", contactLimiter, async (req, res) => {
   if (!parsed.success) {
     res.status(400).json({
       error: parsed.error.issues[0]?.message || "Invalid contact form submission.",
-      issues: parsed.error.flatten().fieldErrors,
+      issues: z.flattenError(parsed.error).fieldErrors,
     });
     return;
   }

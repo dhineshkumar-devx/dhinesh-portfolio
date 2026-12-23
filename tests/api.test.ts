@@ -52,11 +52,39 @@ describe("Portfolio API & Security Controls", () => {
     expect(String(injected.body.answer)).toContain("verified projects");
   });
 
-  it("rejects invalid contact payloads via Zod", async () => {
+  it("rejects invalid contact payloads via Zod v4 with fieldErrors", async () => {
     const { status, body } = await invokeApp("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "A", email: "bad", subject: "Hi", message: "short" }),
+    });
+    expect(status).toBe(400);
+    expect(body.error).toBeTruthy();
+    expect(body.issues).toBeTruthy();
+    expect(body.issues.email).toBeDefined();
+    expect(body.issues.name).toBeDefined();
+  });
+
+  it("rejects malformed email even when other contact fields are valid", async () => {
+    const { status, body } = await invokeApp("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Dhinesh Reviewer",
+        email: "not-an-email",
+        subject: "Engineering Enquiry",
+        message: "Testing Zod v4 email validation cleanly.",
+      }),
+    });
+    expect(status).toBe(400);
+    expect(body.issues.email).toBeDefined();
+  });
+
+  it("rejects oversized AI chat prompts via Zod v4", async () => {
+    const { status, body } = await invokeApp("/api/ai/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: "a".repeat(450) }),
     });
     expect(status).toBe(400);
     expect(body.error).toBeTruthy();

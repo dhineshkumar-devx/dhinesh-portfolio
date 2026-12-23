@@ -8,7 +8,7 @@ import { usePortfolio } from "../context/PortfolioContext";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
-  email: z.string().trim().email("Please enter a valid email address").max(120),
+  email: z.string().trim().max(120).pipe(z.email("Please enter a valid email address")),
   subject: z.string().trim().min(3, "Subject must be at least 3 characters").max(140),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000),
 });
@@ -71,7 +71,7 @@ export default function ContactPage() {
     <>
       <PageMeta
         title="Contact"
-        description="Contact Dhinesh Kumar for software developer roles, full-stack web development projects, or AI application collaborations."
+        description="Contact Dhinesh Kumar — Java Developer, AI Engineer & Architect, and DevOps Engineer — for engineering roles, AI architecture, or project collaborations."
         path="/contact"
         pageType="ContactPage"
         breadcrumbs={[
@@ -255,7 +255,7 @@ export default function ContactPage() {
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Full Stack Role / Project Enquiry"
+                  placeholder="Java / AI / DevOps Role or Project Enquiry"
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text)] focus:border-cyan-400 focus:outline-none"
                 />
               </div>

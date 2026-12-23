@@ -1,4 +1,4 @@
-# Dhinesh Kumar — Personal Portfolio & Google Search Identity Platform
+# Dhinesh Kumar — Java Developer | AI Engineer & Architect | DevOps Engineer
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -7,7 +7,7 @@
 [![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat&logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Multi-page software developer portfolio and Google Search identity platform for **Dhinesh Kumar** (`Dhinesh Kumar G`), built with React 19, TypeScript, React Router, Framer Motion, Express, Prisma, and PostgreSQL.
+> Multi-page personal portfolio and Google Search identity platform for **Dhinesh Kumar** (`Dhinesh Kumar G`) — **Java Developer | AI Engineer & Architect | DevOps Engineer**.
 
 **Live Portfolio:** [https://dhinesh-kumar.vercel.app/](https://dhinesh-kumar.vercel.app/)
 
@@ -17,62 +17,46 @@
 
 | Route | Purpose |
 | :--- | :--- |
-| `/` | Professional identity, featured work, core capabilities & navigation |
+| `/` | Professional identity, verified portrait, featured work, core capabilities & navigation |
 | `/about` | Verified biography, education (UCE Villupuram), interests & career snapshot |
 | `/projects` | Filterable showcase of verified client & AI projects |
 | `/projects/:slug` | Detailed case studies with architecture, features, screenshots & links |
-| `/skills` | Organized technical skills with animated proficiency visualizations |
+| `/skills` | Organized technical skills across Java, AI Engineering & Architecture, DevOps, and Web |
 | `/experience` | Verified internships (Zigainfotech Chennai, TechnoHacks Solutions) & client deliveries |
 | `/articles` | Original technical articles (legacy `/blog` URLs redirect here cleanly) |
 | `/articles/:slug` | Article detail pages with `TechArticle` structured data & safe markdown rendering |
 | `/ai-lab` | Grounded AI Portfolio Assistant, developer terminal & AI experiments |
 | `/certifications` | Verified certificates (IBM AI Agents, Ziga Infotech, Naan Mudhalvan, Brand Monk, Infosys) |
-| `/contact` | Zod-validated, rate-limited enquiry form with honeypot spam defense |
+| `/contact` | Zod v4-validated, rate-limited enquiry form with honeypot spam defense |
 | `/admin/login` & `/admin/dashboard` | Protected CMS portal (`noindex, nofollow`, HTTP-only cookies & PostgreSQL) |
 
 ---
 
 ## Technical SEO & Google Search Identity
 
-- **Homepage Title**: `Dhinesh Kumar | Software Developer & AI Enthusiast`
-- **Unique Per-Route Metadata**: Dynamic `<title>`, `<meta name="description">`, canonical URLs, Open Graph, and Twitter Card tags via `PageMeta`.
-- **Schema.org JSON-LD `@graph`**: Consistent `Person` (`#person`, `alternateName: "Dhinesh Kumar G"`), `WebSite` (`#website`), `WebPage`/`ProfilePage`/`AboutPage`/`CollectionPage`/`ContactPage`, `BreadcrumbList`, `SoftwareSourceCode`, and `TechArticle` structured data.
-- **Build-Time Pre-Rendered Route HTML & Sitemap**: `scripts/generate-seo-files.mjs` automatically runs on `npm run build`, outputting `public/sitemap.xml`, `dist/sitemap.xml` (with accurate `<lastmod>` dates), and route-specific `dist/<route>/index.html` files with exact meta tags and JSON-LD for crawlers and social link previews.
-- **Robots & Clean URLs**: `public/robots.txt` allows public pages/assets and disallows `/admin/` and `/api/`. `vercel.json` enforces `"cleanUrls": true` and `"trailingSlash": false` to prevent duplicate URLs.
-
-> **Note:** Search indexing, rankings, and Knowledge Panel eligibility are determined independently by Google. This platform provides the clean technical foundation and verified entity consistency required for discovery.
+- **Homepage Title**: `Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer`
+- **Profile Image**: Verified photograph served publicly at `/images/dhinesh-kumar.jpg`, used across the site, Open Graph/Twitter cards, and Schema.org `Person.image`.
+- **Schema.org JSON-LD `@graph`**: Consistent `Person` (`#person`, `alternateName: "Dhinesh Kumar G"`, `jobTitle: "Java Developer, AI Engineer & Architect, DevOps Engineer"`), `WebSite` (`#website`), page subtypes, `BreadcrumbList`, `SoftwareSourceCode`, and `TechArticle`.
+- **Build-Time Pre-Rendered Route HTML & Sitemap**: `scripts/generate-seo-files.mjs` outputs `public/sitemap.xml`, `dist/sitemap.xml` (18 canonical URLs), and per-route `dist/<route>/index.html` metadata.
+- **Robots & Clean URLs**: `public/robots.txt` allows public pages/assets and disallows `/admin/` and `/api/`. `vercel.json` enforces `"cleanUrls": true` and `"trailingSlash": false`.
 
 ---
 
 ## Security & Backend Highlights
 
+- **Zod v4 Validation**: Strict schema validation with bounded string and array caps on all public and admin endpoints.
 - **HTTP-Only Cookie Sessions**: Admin authentication hashes passwords with `bcryptjs` and persists hashed session tokens in PostgreSQL (`Session` model).
-- **Strict Input Validation**: `zod` schemas validate contact enquiries, AI queries, auth payloads, and admin mutations.
-- **Hardened Headers & Rate Limiting**: `helmet`, strict `cors`, `express-rate-limit`, request size caps (`100kb`), and CSP/security headers in `vercel.json`.
-- **Grounded AI Assistant**: Sanitizes prompts, blocks injection attempts, and uses verified portfolio records (with optional server-side `GEMINI_API_KEY` support).
+- **Hardened Headers & Rate Limiting**: `helmet`, strict `cors`, `express-rate-limit`, `100kb` JSON body limit, and CSP/HSTS/X-Frame-Options headers in `vercel.json`.
+- **Patched Transitive Deps**: `effect` overridden to `^3.22.6` (patching GHSA-7589-6fvf-x4pw).
 
 ---
 
 ## Local Setup & Verification
 
-1. Install dependencies:
 ```bash
 npm install
-```
-
-2. Configure environment variables (optional for static preview; required for PostgreSQL/Admin):
-```bash
-cp .env.example .env
-```
-
-3. Run verification checks:
-```bash
 npm run lint
 npm run build
+npm run build:server
 npm test
-```
-
-4. Generate SEO files manually without rebuilding:
-```bash
-npm run seo:generate
 ```

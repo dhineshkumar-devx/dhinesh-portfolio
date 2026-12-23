@@ -17,7 +17,6 @@ import {
   Terminal,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import profileImg from "../assets/images/profile.png";
 import { PageMeta } from "../components/common/PageMeta";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ProjectCard } from "../components/Projects/ProjectCard";
@@ -25,18 +24,18 @@ import { usePortfolio } from "../context/PortfolioContext";
 import { HOMEPAGE_DESCRIPTION, HOMEPAGE_TITLE } from "../lib/seo";
 
 const TECH_MARQUEE = [
+  "Java",
+  "AI Architecture",
+  "Agentic AI & LLMs",
+  "DevOps Practices",
+  "Python",
+  "PostgreSQL",
+  "MySQL",
   "React.js",
   "Node.js",
   "JavaScript",
-  "PostgreSQL",
-  "MySQL",
-  "Python",
-  "Java",
   "C",
-  "HTML",
-  "CSS",
   "UI/UX Design",
-  "Agentic AI & LLMs",
 ];
 
 export default function HomePage() {
@@ -75,14 +74,14 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                 {profile.availableForWork
-                  ? "Open to Full-Stack & AI Engineering Roles"
-                  : "Building Next-Gen Systems"}
+                  ? "Java Developer · AI Engineer & Architect · DevOps Engineer"
+                  : "Building Reliable Systems & AI Architectures"}
               </div>
 
               <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl lg:leading-[1.08]">
                 {profile.name}
-                <span className="mt-2 block bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 bg-clip-text text-transparent">
-                  Software Developer &amp; AI Enthusiast.
+                <span className="mt-2 block bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 bg-clip-text text-transparent text-2xl sm:text-3xl lg:text-4xl">
+                  Java Developer | AI Engineer &amp; Architect | DevOps Engineer
                 </span>
               </h1>
 
@@ -187,9 +186,11 @@ export default function HomePage() {
                     className="absolute inset-4 rounded-full bg-gradient-to-tr from-cyan-500/25 to-violet-500/25 blur-2xl"
                   />
                   <img
-                    src={profileImg}
-                    alt="Dhinesh Kumar, Software Developer portrait"
-                    className="relative h-64 w-64 rounded-full border-2 border-cyan-400/40 object-cover shadow-xl sm:h-72 sm:w-72"
+                    src="/images/dhinesh-kumar.jpg"
+                    alt="Dhinesh Kumar — Java Developer, AI Engineer & Architect, DevOps Engineer"
+                    width={1024}
+                    height={1024}
+                    className="relative h-64 w-64 rounded-full border-2 border-cyan-400/40 object-cover object-top shadow-xl sm:h-72 sm:w-72"
                   />
                 </div>
 
@@ -265,8 +266,8 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Capabilities"
-          title="Full Stack & AI Engineering Stack"
-          description="From responsive React.js & UI/UX design to Node.js APIs, PostgreSQL & MySQL databases, and AI-powered applications."
+          title="Java, AI Architecture & Engineering Stack"
+          description="From Java and Node.js backend systems to PostgreSQL & MySQL databases, AI-powered applications, and cloud-ready deployment workflows."
           action={
             <Link
               to="/skills"
@@ -427,8 +428,8 @@ export default function HomePage() {
             Ready to build reliable software together?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-secondary)] sm:text-base">
-            Available for full-time software engineering roles, backend &amp; AI internships, and
-            full-stack product collaborations.
+            Available for Java Developer, AI Engineer &amp; Architect, and DevOps Engineer roles,
+            internships, and engineering collaborations.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3.5">
             <Link

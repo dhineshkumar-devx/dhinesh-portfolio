@@ -10,8 +10,14 @@ const publicDir = path.join(rootDir, "public");
 const SITE_URL = "https://dhinesh-kumar.vercel.app";
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const PROFILE_IMAGE_URL = `${SITE_URL}/images/dhinesh-kumar.jpg`;
+const DEFAULT_OG_IMAGE = PROFILE_IMAGE_URL;
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
+const HOMEPAGE_TITLE =
+  "Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer";
+const HOMEPAGE_DESCRIPTION =
+  "Dhinesh Kumar is a Java Developer, AI Engineer & Architect, and DevOps Engineer building reliable backend systems, AI-powered applications, and scalable cloud-ready web platforms.";
 
 const PERSON_SCHEMA = {
   "@type": "Person",
@@ -19,10 +25,9 @@ const PERSON_SCHEMA = {
   name: "Dhinesh Kumar",
   alternateName: "Dhinesh Kumar G",
   url: `${SITE_URL}/`,
-  image: DEFAULT_OG_IMAGE,
-  jobTitle: "Software Developer",
-  description:
-    "Software developer specializing in full-stack web development, AI-powered applications, agentic AI workflows, modern web technologies, and UI/UX design.",
+  image: PROFILE_IMAGE_URL,
+  jobTitle: "Java Developer, AI Engineer & Architect, DevOps Engineer",
+  description: HOMEPAGE_DESCRIPTION,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Villupuram",
@@ -34,22 +39,23 @@ const PERSON_SCHEMA = {
     name: "University College of Engineering, Villupuram",
   },
   knowsAbout: [
+    "Java",
+    "AI Engineering",
+    "AI Architecture",
+    "Agentic AI",
+    "Large Language Models",
+    "DevOps",
     "React.js",
     "Node.js",
     "JavaScript",
     "TypeScript",
     "PostgreSQL",
     "MySQL",
-    "Java",
-    "C",
     "Python",
+    "C",
     "HTML",
     "CSS",
     "UI/UX Design",
-    "Full Stack Web Development",
-    "Artificial Intelligence",
-    "Agentic AI",
-    "Large Language Models",
   ],
   sameAs: [
     "https://www.linkedin.com/in/dhinesh-kumar-240479304/",
@@ -61,10 +67,9 @@ const WEBSITE_SCHEMA = {
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   url: `${SITE_URL}/`,
-  name: "Dhinesh Kumar — Software Developer Portfolio",
+  name: HOMEPAGE_TITLE,
   alternateName: "Dhinesh Kumar G Portfolio",
-  description:
-    "Dhinesh Kumar is a software developer specializing in full-stack web development, AI-powered applications, modern web technologies and user-focused digital experiences.",
+  description: HOMEPAGE_DESCRIPTION,
   inLanguage: "en",
   publisher: { "@id": PERSON_ID },
 };
@@ -72,9 +77,8 @@ const WEBSITE_SCHEMA = {
 const ROUTES = [
   {
     path: "/",
-    title: "Dhinesh Kumar | Software Developer & AI Enthusiast",
-    description:
-      "Dhinesh Kumar is a software developer specializing in full-stack web development, AI-powered applications, modern web technologies and user-focused digital experiences.",
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
     pageType: "ProfilePage",
     priority: "1.0",
     changefreq: "weekly",
@@ -82,9 +86,9 @@ const ROUTES = [
   },
   {
     path: "/about",
-    title: "About Dhinesh Kumar | Dhinesh Kumar",
+    title: "About Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer",
     description:
-      "Learn about Dhinesh Kumar (Dhinesh Kumar G), a Software Developer and B.Tech Information Technology student at University College of Engineering, Villupuram.",
+      "Learn about Dhinesh Kumar (Dhinesh Kumar G) — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram.",
     pageType: "AboutPage",
     priority: "0.9",
     changefreq: "monthly",
@@ -112,7 +116,7 @@ const ROUTES = [
     path: "/projects/dr-arthis-dentophilic-centre",
     title: "Dr. Arthi's Dentophilic Centre | Dhinesh Kumar",
     description:
-      "Dual-system full-stack dental clinic website and clinical practice management portal built with React.js, Node.js, Express.js, and Tailwind CSS.",
+      "Dual-system dental clinic website and clinical practice management portal built with React.js, Node.js, Express.js, and Tailwind CSS.",
     pageType: "WebPage",
     ogImage: `${SITE_URL}/projects/dental-clinic.png`,
     priority: "0.8",
@@ -144,7 +148,7 @@ const ROUTES = [
     path: "/projects/signova-ai",
     title: "SIGNOVA AI — Indian Sign Language Research System | Dhinesh Kumar",
     description:
-      "Accessibility-focused full-stack AI research system with MediaPipe Holistic landmarks, FastAPI WebSockets, PyTorch sequence pipelines, PostgreSQL, and a 3D ISL avatar prototype.",
+      "Accessibility-focused AI research system with MediaPipe Holistic landmarks, FastAPI WebSockets, PyTorch sequence pipelines, PostgreSQL, and a 3D ISL avatar prototype.",
     pageType: "WebPage",
     priority: "0.8",
     changefreq: "monthly",
@@ -204,7 +208,7 @@ const ROUTES = [
     path: "/skills",
     title: "Technical Skills | Dhinesh Kumar",
     description:
-      "Explore the technical skills of Dhinesh Kumar: React.js, Node.js, JavaScript, PostgreSQL, MySQL, Java, C, Python, HTML, CSS, UI/UX Design, and AI-powered applications.",
+      "Explore the technical skills of Dhinesh Kumar across Java development, AI engineering & architecture, DevOps practices, databases, and modern web technologies.",
     pageType: "CollectionPage",
     priority: "0.85",
     changefreq: "monthly",
@@ -218,7 +222,7 @@ const ROUTES = [
     path: "/experience",
     title: "Experience & Internships | Dhinesh Kumar",
     description:
-      "Verified internship and production web development experience of Dhinesh Kumar at Zigainfotech Chennai, TechnoHacks Solutions, and client deployments.",
+      "Verified internship and production engineering experience of Dhinesh Kumar at Zigainfotech Chennai, TechnoHacks Solutions, and client deployments.",
     pageType: "CollectionPage",
     priority: "0.85",
     changefreq: "monthly",
@@ -232,7 +236,7 @@ const ROUTES = [
     path: "/articles",
     title: "Technical Articles | Dhinesh Kumar",
     description:
-      "Original technical articles and architecture notes by Dhinesh Kumar covering full-stack systems, AI pipelines, computer vision, and application security.",
+      "Original technical articles and architecture notes by Dhinesh Kumar covering backend systems, AI pipelines, computer vision, DevOps practices, and application security.",
     pageType: "CollectionPage",
     priority: "0.85",
     changefreq: "weekly",
@@ -282,9 +286,9 @@ const ROUTES = [
   },
   {
     path: "/articles/security-first-full-stack-portfolio-architecture",
-    title: "Designing a Security-First Full Stack Developer Platform | Dhinesh Kumar",
+    title: "Designing a Security-First Developer Platform Architecture | Dhinesh Kumar",
     description:
-      "Moving beyond static brochure sites: HTTP-only session cookies, Zod request validation, Helmet CSP headers, technical SEO, and grounded AI assistants.",
+      "Moving beyond static brochure sites: HTTP-only session cookies, Zod v4 request validation, Helmet CSP headers, technical SEO, and grounded AI assistants.",
     pageType: "WebPage",
     ogType: "article",
     priority: "0.7",
@@ -294,7 +298,7 @@ const ROUTES = [
       { name: "Home", path: "/" },
       { name: "Articles", path: "/articles" },
       {
-        name: "Security-First Full Stack Portfolio Architecture",
+        name: "Security-First Developer Platform Architecture",
         path: "/articles/security-first-full-stack-portfolio-architecture",
       },
     ],
@@ -331,7 +335,7 @@ const ROUTES = [
     path: "/contact",
     title: "Contact | Dhinesh Kumar",
     description:
-      "Contact Dhinesh Kumar for software developer roles, full-stack web development projects, or AI application collaborations.",
+      "Contact Dhinesh Kumar — Java Developer, AI Engineer & Architect, and DevOps Engineer — for engineering roles, AI architecture, or project collaborations.",
     pageType: "ContactPage",
     priority: "0.8",
     changefreq: "monthly",

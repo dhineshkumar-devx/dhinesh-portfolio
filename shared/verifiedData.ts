@@ -107,12 +107,12 @@ export const verifiedProfile: ProfileData = {
   name: "Dhinesh Kumar",
   alternateName: "Dhinesh Kumar G",
   shortName: "Dhinesh",
-  role: "Software Developer",
-  headline: "Building Full-Stack Web Platforms & Practical AI Applications.",
+  role: "Java Developer | AI Engineer & Architect | DevOps Engineer",
+  headline: "Building Reliable Java Systems, AI Architectures & Cloud-Ready Deployments.",
   subheadline:
-    "Dhinesh Kumar is a software developer specializing in full-stack web development, AI-powered applications, modern web technologies and user-focused digital experiences.",
+    "Dhinesh Kumar is a Java Developer, AI Engineer & Architect, and DevOps Engineer building reliable backend systems, AI-powered applications, and scalable cloud-ready web platforms.",
   summary:
-    "Dhinesh Kumar (Dhinesh Kumar G) is a Software Developer and final-year B.Tech Information Technology student at University College of Engineering, Villupuram. He focuses on full-stack web development with React.js, Node.js, PostgreSQL, and MySQL, alongside AI-powered applications, agentic AI workflows, LLM integration, and UI/UX design.",
+    "Dhinesh Kumar (Dhinesh Kumar G) is a Java Developer, AI Engineer & Architect, and DevOps Engineer pursuing B.Tech in Information Technology at University College of Engineering, Villupuram. He focuses on Java and Python backend engineering, agentic AI and LLM system architecture, modern deployment practices, relational databases (PostgreSQL & MySQL), and UI/UX design.",
   email: "dineshgopu2311@gmail.com",
   location: "Villupuram, Tamil Nadu, India",
   degree: "B.Tech — Information Technology",
@@ -131,7 +131,7 @@ export const verifiedEducation: EducationItem[] = [
     institution:
       "University College of Engineering, Villupuram (A Constituent College of Anna University), Tamil Nadu, India",
     detail:
-      "Undergraduate studies focused on Full Stack Web Development, Databases, and AI-powered applications.",
+      "Undergraduate studies focused on Java programming, Databases, AI-powered applications, and modern software architecture.",
   },
   {
     period: "05/2023",
@@ -526,7 +526,7 @@ export const verifiedExperiences: ExperienceItem[] = [
     id: "client-freelance",
     year: "2025 - 2026",
     period: "01/2026 - 12/2026",
-    role: "Independent Full Stack Developer",
+    role: "Independent Software Engineer (Client Web Projects)",
     company: "Client Web Projects (Hosur & Chennai)",
     location: "Tamil Nadu, India",
     mode: "Production Client Work",
@@ -682,9 +682,9 @@ Documenting what the current dataset supports—static gesture classes plus fing
   },
   {
     slug: "security-first-full-stack-portfolio-architecture",
-    title: "Designing a Security-First Full Stack Developer Platform",
+    title: "Designing a Security-First Developer Platform Architecture",
     excerpt:
-      "Moving beyond static brochure sites: HTTP-only session cookies, Zod request validation, Helmet CSP headers, technical SEO, and grounded AI assistants.",
+      "Moving beyond static brochure sites: HTTP-only session cookies, Zod v4 request validation, Helmet CSP headers, technical SEO, and grounded AI assistants.",
     category: "Security & Backend",
     tags: ["Security", "PostgreSQL", "Prisma", "Zod", "SEO"],
     readingTime: "5 min read",

@@ -133,7 +133,7 @@ function answerFromVerifiedKnowledge(question: string): { answer: string; source
 
   if (/(who|about|introduce|dhinesh|bio|education|college|degree)/.test(q)) {
     return {
-      answer: `${verifiedProfile.name} is a Software Developer and final-year B.Tech Information Technology student based in ${verifiedProfile.location}. He studies at ${verifiedProfile.college} (08/2023 - Present), following HSC (86.5%) and SSLC at VRP Higher Secondary School. He builds responsive React.js/TypeScript interfaces, Node.js/Express APIs, PostgreSQL/MySQL databases, and AI-powered applications.`,
+      answer: `${verifiedProfile.name} (${verifiedProfile.alternateName}) is a Java Developer, AI Engineer & Architect, and DevOps Engineer based in ${verifiedProfile.location}. He is pursuing B.Tech — Information Technology at ${verifiedProfile.college} (08/2023 - Present), following HSC (86.5%) and SSLC at VRP Higher Secondary School. He builds reliable Java/Node.js backend systems, PostgreSQL/MySQL databases, AI-powered applications, and cloud-ready web deployments.`,
       sources: ["Profile", "Education"],
     };
   }
