@@ -9,8 +9,6 @@ import {
   MicOff,
   RotateCcw,
   Send,
-  ShieldCheck,
-  Sparkles,
   User,
   Volume2,
 } from "lucide-react";
@@ -26,24 +24,19 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  sources?: string[];
-  mode?: string;
   language?: ResolvedLanguage;
-  followUps?: string[];
 }
 
 const LANGUAGE_OPTIONS: SupportedLanguage[] = ["auto", "en", "ta", "hi", "es", "fr", "de"];
 
-const INITIAL_SUGGESTIONS = [
-  "Who is Dhinesh Kumar?",
+const STARTER_PROMPTS = [
+  "What is his name?",
   "Tell me about SIGNOVA AI",
-  "தினேஷ் குமார் யார்?",
-  "दिनेश के प्रोजेक्ट्स बताओ",
-  "Skills & tech stack",
+  "What skills does he have?",
   "How can I contact him?",
 ];
 
-/** Safe inline renderer supporting **bold**, `code`, and http(s) URLs without dangerouslySetInnerHTML. */
+/** Safe inline renderer supporting **bold**, `code`, *italic*, and clickable URLs. */
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+|\*[^*]+\*)/g);
   return parts.map((part, idx) => {
@@ -116,12 +109,8 @@ function renderMessageContent(content: string): ReactNode {
 const WELCOME_MSG: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  content:
-    "Hello! I'm **Dhinesh Kumar's AI Portfolio Assistant**.\n\nAsk me anything about Dhinesh's roles (**Java Developer | AI Engineer & Architect | DevOps Engineer**), projects, skills, education, internships, certifications, articles, or contact details — in **English, தமிழ், हिन्दी, Español, Français, or Deutsch** (including Tanglish & Hinglish)!",
-  sources: ["Verified Portfolio AI"],
-  mode: "multilingual-ready",
+  content: "Hi! Ask me anything about Dhinesh Kumar — in English, தமிழ், हिन्दी, Español, Français, or Deutsch.",
   language: "en",
-  followUps: INITIAL_SUGGESTIONS,
 };
 
 export function AiAssistantChat() {
@@ -145,12 +134,10 @@ export function AiAssistantChat() {
     if (!trimmed || loading) return;
 
     msgCounterRef.current += 1;
-    const userMsg: ChatMessage = {
-      id: `u-${msgCounterRef.current}`,
-      role: "user",
-      content: trimmed,
-    };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${msgCounterRef.current}`, role: "user", content: trimmed },
+    ]);
     setQuestion("");
     setLoading(true);
 
@@ -165,10 +152,7 @@ export function AiAssistantChat() {
 
       const data = (await response.json()) as {
         answer: string;
-        sources?: string[];
-        mode?: string;
         language?: ResolvedLanguage;
-        followUps?: string[];
       };
 
       msgCounterRef.current += 1;
@@ -178,10 +162,7 @@ export function AiAssistantChat() {
           id: `a-${msgCounterRef.current}`,
           role: "assistant",
           content: data.answer,
-          sources: data.sources,
-          mode: data.mode,
           language: data.language,
-          followUps: data.followUps,
         },
       ]);
     } catch {
@@ -193,10 +174,7 @@ export function AiAssistantChat() {
           id: `a-${msgCounterRef.current}`,
           role: "assistant",
           content: local.answer,
-          sources: local.sources,
-          mode: `verified-ai (${local.language.toUpperCase()})`,
           language: local.language,
-          followUps: local.followUps,
         },
       ]);
     } finally {
@@ -282,55 +260,48 @@ export function AiAssistantChat() {
     window.speechSynthesis.speak(utterance);
   };
 
-  const activeSuggestions = messages[messages.length - 1]?.followUps ?? INITIAL_SUGGESTIONS;
-
   return (
     <div className="glass-panel flex flex-col overflow-hidden rounded-3xl shadow-2xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 text-white shadow-md">
-            <Bot size={20} />
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 text-white shadow-md">
+            <Bot size={18} />
           </span>
           <div>
             <h2 className="font-display text-base font-bold text-[var(--text)]">
-              AI Portfolio Assistant
+              Dhinesh AI
             </h2>
-            <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
-              Multilingual · Grounded on verified portfolio facts
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Ask naturally in any supported language
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono-tech text-[10px] text-emerald-500 dark:text-emerald-300">
-            <ShieldCheck size={12} />
-            Prompt-Guarded
-          </span>
-          <button
-            type="button"
-            onClick={resetChat}
-            aria-label="Reset conversation"
-            title="Clear chat"
-            className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
-          >
-            <RotateCcw size={14} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={resetChat}
+          aria-label="New conversation"
+          title="New chat"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
+        >
+          <RotateCcw size={13} />
+          New chat
+        </button>
       </div>
 
-      {/* Language Selector Strip */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--bg)]/40 px-5 py-2.5">
+      {/* Compact Language Switcher */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--bg)]/40 px-5 py-2">
         <Globe size={13} className="mr-1 text-cyan-400" />
         {LANGUAGE_OPTIONS.map((code) => (
           <button
             key={code}
             type="button"
             onClick={() => setLanguage(code)}
-            className={`rounded-full px-2.5 py-1 font-mono-tech text-[11px] transition ${
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
               language === code
                 ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white"
-                : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-cyan-400 hover:text-[var(--text)]"
+                : "text-[var(--text-secondary)] hover:bg-slate-500/10 hover:text-[var(--text)]"
             }`}
           >
             {LANGUAGE_LABELS[code]}
@@ -339,73 +310,67 @@ export function AiAssistantChat() {
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="h-[400px] space-y-4 overflow-y-auto p-5">
+      <div ref={scrollRef} className="h-[420px] space-y-4 overflow-y-auto p-5">
         {messages.map((msg) => {
           const isUser = msg.role === "user";
           return (
             <motion.div
               key={msg.id}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
               className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
             >
               {!isUser && (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-                  <Bot size={16} />
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                  <Bot size={14} />
                 </span>
               )}
 
-              <div
-                className={`max-w-[86%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                  isUser
-                    ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white"
-                    : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
-                }`}
-              >
-                {isUser ? <p className="whitespace-pre-line">{msg.content}</p> : renderMessageContent(msg.content)}
+              <div className={`max-w-[84%] ${isUser ? "" : "space-y-1.5"}`}>
+                <div
+                  className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    isUser
+                      ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white"
+                      : "text-[var(--text)]"
+                  }`}
+                >
+                  {isUser ? (
+                    <p className="whitespace-pre-line">{msg.content}</p>
+                  ) : (
+                    renderMessageContent(msg.content)
+                  )}
+                </div>
 
-                {!isUser && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {msg.sources?.map((s) => (
-                        <span
-                          key={s}
-                          className="rounded-md bg-cyan-500/10 px-2 py-0.5 font-mono-tech text-[10px] text-cyan-500 dark:text-cyan-300"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                      {msg.mode && (
-                        <span className="rounded-md bg-slate-500/10 px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
-                          {msg.mode}
-                        </span>
+                {!isUser && msg.id !== "welcome" && (
+                  <div className="flex items-center gap-2 pl-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyMessage(msg.id, msg.content)}
+                      aria-label="Copy reply"
+                      className="rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-slate-500/10 hover:text-[var(--text)]"
+                    >
+                      {copiedId === msg.id ? (
+                        <Check size={13} className="text-emerald-400" />
+                      ) : (
+                        <Copy size={13} />
                       )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void copyMessage(msg.id, msg.content)}
-                        aria-label="Copy response"
-                        className="text-[var(--text-muted)] hover:text-cyan-400"
-                      >
-                        {copiedId === msg.id ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => speakText(msg.content, msg.language)}
-                        aria-label="Read response aloud"
-                        className="text-[var(--text-muted)] hover:text-cyan-400"
-                      >
-                        <Volume2 size={14} />
-                      </button>
-                    </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => speakText(msg.content, msg.language)}
+                      aria-label="Read aloud"
+                      className="rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-slate-500/10 hover:text-[var(--text)]"
+                    >
+                      <Volume2 size={13} />
+                    </button>
                   </div>
                 )}
               </div>
 
               {isUser && (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
-                  <User size={16} />
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+                  <User size={14} />
                 </span>
               )}
             </motion.div>
@@ -413,28 +378,27 @@ export function AiAssistantChat() {
         })}
 
         {loading && (
-          <div className="flex items-center gap-2 font-mono-tech text-xs text-cyan-400">
-            <span className="h-2 w-2 animate-ping rounded-full bg-cyan-400" />
-            Thinking in verified portfolio context...
+          <div className="flex items-center gap-2 pl-10 text-xs text-[var(--text-muted)]">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
+            Typing...
           </div>
         )}
-      </div>
 
-      {/* Dynamic Follow-Up Chips */}
-      <div className="border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-3">
-        <div className="flex flex-wrap gap-2">
-          {activeSuggestions.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => void askQuestion(item)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-cyan-400"
-            >
-              <Sparkles size={11} className="text-violet-400" />
-              {item}
-            </button>
-          ))}
-        </div>
+        {/* Calm starters shown only before the first question */}
+        {messages.length === 1 && (
+          <div className="flex flex-wrap gap-2 pl-10 pt-1">
+            {STARTER_PROMPTS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => void askQuestion(item)}
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] transition hover:border-cyan-400 hover:text-[var(--text)]"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Composer */}
@@ -450,9 +414,9 @@ export function AiAssistantChat() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask in English, தமிழ், हिन्दी, Español, Français, Deutsch..."
+            placeholder="Message Dhinesh AI..."
             maxLength={400}
-            aria-label="Ask the AI Portfolio Assistant"
+            aria-label="Message Dhinesh AI"
             className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
           />
           <button
@@ -470,7 +434,7 @@ export function AiAssistantChat() {
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            aria-label="Send question"
+            aria-label="Send message"
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
           >
             <Send size={16} />

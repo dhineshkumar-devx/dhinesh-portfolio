@@ -1,7 +1,6 @@
 import {
   verifiedBlogPosts,
   verifiedCertifications,
-  verifiedEducation,
   verifiedExperiences,
   verifiedProfile,
   verifiedProjects,
@@ -53,411 +52,481 @@ export function hasPromptInjectionAttempt(question: string): boolean {
 }
 
 export function detectLanguage(text: string): ResolvedLanguage {
-  // Script-based detection (highest confidence)
   if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
   if (/[\u0900-\u097F]/.test(text)) return "hi";
 
   const q = ` ${text.toLowerCase().replace(/[?!.,;:()]/g, " ")} `;
 
-  // Tanglish (Tamil in Latin script)
-  if (
-    /\b(vanakkam|yaaru|yaru|enna|eppadi|sollunga|sollu|pathi|pathri|panra|panrar|padipu|padippu|velai|thodarbu|nandri|kittum|irukku|enga|evvalavu|vazhi)\b/.test(
-      q
-    )
-  ) {
+  if (/\b(vanakkam|yaaru|yaru|enna|eppadi|sollunga|sollu|pathi|pathri|panra|padipu|padippu|velai|thodarbu|nandri|irukku|enga|evvalavu|per|peyar)\b/.test(q)) {
     return "ta";
   }
-  // Hinglish (Hindi in Latin script)
-  if (
-    /\b(namaste|kaun|kya|batao|bataiye|kaise|kahan|dikhao|padhai|shiksha|kaam|sampark|shukriya|dhanyavad|hai|hain|unka|unke|uski)\b/.test(
-      q
-    )
-  ) {
+  if (/\b(namaste|kaun|kya|batao|bataiye|kaise|kahan|dikhao|padhai|shiksha|kaam|sampark|shukriya|dhanyavad|naam|kitne|hai|hain)\b/.test(q)) {
     return "hi";
   }
-  // Spanish
-  if (
-    /\b(hola|quien|quién|sobre|proyectos|proyecto|habilidades|experiencia|educacion|educación|contacto|gracias|certificados|puedes|dime|como|cómo)\b/.test(
-      q
-    )
-  ) {
+  if (/\b(hola|quien|quién|sobre|proyectos|proyecto|habilidades|experiencia|educacion|educación|contacto|gracias|certificados|nombre|dónde|donde)\b/.test(q)) {
     return "es";
   }
-  // French
-  if (
-    /\b(bonjour|salut|qui est|projets|projet|compétences|competences|expérience|experience|études|etudes|contacter|merci|certifications|parle)\b/.test(
-      q
-    )
-  ) {
+  if (/\b(bonjour|salut|qui est|projets|projet|compétences|competences|expérience|experience|études|etudes|contacter|merci|certifications|nom|où)\b/.test(q)) {
     return "fr";
   }
-  // German
-  if (
-    /\b(hallo|guten|wer ist|projekte|projekt|fähigkeiten|faehigkeiten|erfahrung|ausbildung|kontakt|danke|zertifikate|über|ueber)\b/.test(
-      q
-    )
-  ) {
+  if (/\b(hallo|guten|wer ist|projekte|projekt|fähigkeiten|faehigkeiten|erfahrung|ausbildung|kontakt|danke|zertifikate|über|ueber|heißt|heisst|woher)\b/.test(q)) {
     return "de";
   }
 
   return "en";
 }
 
-type IntentId =
-  | "greeting"
-  | "project_dental"
-  | "project_dance"
-  | "project_signova"
-  | "project_translator"
-  | "project_music"
-  | "project_portfolio"
-  | "projects_all"
-  | "experience"
-  | "certifications"
-  | "education"
-  | "skills"
-  | "articles"
-  | "contact"
-  | "hire"
-  | "about"
-  | "thanks"
-  | "fallback";
-
-function classifyIntent(raw: string): IntentId {
-  const q = raw.toLowerCase();
-
-  // Specific projects first (highest precision)
-  if (/(dental|arthi|clinic|dentophilic|hosur|patient|ehr|slot|பல்|மருத்துவமனை|डेंटल|क्लिनिक|dentaire|zahn)/.test(q)) {
-    return "project_dental";
-  }
-  if (/(onoff|on off|dance|studio|bharatanatyam|madipakkam|gopinath|நடனம்|डांस|baile|danse|tanz)/.test(q)) {
-    return "project_dance";
-  }
-  if (/(signova|sign language|isl|mediapipe|landmark|avatar|3d|சைகை|साइन|langue des signes|señas)/.test(q)) {
-    return "project_signova";
-  }
-  if (/(translat|edge-tts|tts|speech|மொழிபெயர்|अनुवाद|traduc|übersetz)/.test(q)) {
-    return "project_translator";
-  }
-  if (/(music|lstm|midi|wav|piano|bach|jazz|இசை|संगीत|música|musique|musik)/.test(q)) {
-    return "project_music";
-  }
-  if (/(this portfolio|this site|this website|developer platform|seo|schema|json-ld|இந்த போர்ட்ஃபோலியோ)/.test(q)) {
-    return "project_portfolio";
-  }
-
-  if (/(thank|thanks|nandri|shukriya|dhanyavad|gracias|merci|danke|நன்றி|धन्यवाद)/.test(q)) {
-    return "thanks";
-  }
-  if (/^\s*(hi|hello|hey|yo|good morning|good afternoon|good evening|vanakkam|namaste|hola|bonjour|salut|hallo|வணக்கம்|नमस्ते)[\s!.,?]*$/i.test(raw)) {
-    return "greeting";
-  }
-
-  // Domain intents
-  if (/(intern|experience|ziga|techno|work history|company|client|freelance|அனுபவம்|இன்டர்ன்|इंटर्नशिप|अनुभव|experienc|erfahrung|வேலை)/.test(q)) {
-    return "experience";
-  }
-  if (/(cert|credential|ibm|cognitive|langgraph|react agent|naan mudhalvan|guvi|brand monk|nsdc|infosys|scala|big data|சான்றிதழ்|प्रमाणपत्र|certific|zertifikat)/.test(q)) {
-    return "certifications";
-  }
-  if (/(educat|college|degree|b\.?tech|anna university|uce|villupuram|school|vrp|hsc|sslc|86\.5|study|padip|கல்வி|பள்ள|கல்லூரி|पढ़ाई|शिक्षा|कॉलेज|educac|études|ausbildung)/.test(q)) {
-    return "education";
-  }
-  if (/(project|build|built|made|app|repo|showcase|portfolio work|work|திட்டம்|ப்ராஜெக்ட்|प्रोजेक्ट|proyecto|projet|projekt)/.test(q)) {
-    return "projects_all";
-  }
-  if (/(article|blog|write|writing|post|read|கட்டுரை|लेख|artículo|artikel)/.test(q)) {
-    return "articles";
-  }
-  if (/(hire|available|open to|opportunit|role|position|salary|relocat|interview|recruiter|வேலைக்கு|नौकरी|contratar|recruter|einstellen)/.test(q)) {
-    return "hire";
-  }
-  if (/(contact|email|mail|gmail|reach|github|linkedin|social|resume|cv|download|location|where|address|தொடர்பு|மின்னஞ்சல்|संपर्क|ईमेल|contacto|contacter|kontakt)/.test(q)) {
-    return "contact";
-  }
-  if (/(skill|tech|stack|language|java|python|react|node|express|fastapi|postgres|mysql|mongo|sqlite|supabase|firebase|devops|docker|git|vercel|ai|llm|agent|pytorch|ui\/ux|figma|html|css|javascript|typescript|c\b|திறன்|கौशल|habilidades|compétences|fähigkeiten)/.test(q)) {
-    return "skills";
-  }
-  if (/(who|about|intro|dhinesh|bio|summary|profile|name|role|title|engineer|architect|developer|யாரு|யார்|பற்றி|कौन|परिचय|quien|quién|qui|wer|über)/.test(q)) {
-    return "about";
-  }
-
-  return "fallback";
+function localized<T>(lang: ResolvedLanguage, map: Record<ResolvedLanguage, T>): T {
+  return map[lang] ?? map.en;
 }
 
-function formatLocalizedFollowUps(lang: ResolvedLanguage): string[] {
-  const map: Record<ResolvedLanguage, string[]> = {
-    en: ["Who is Dhinesh Kumar?", "Show all projects", "Skills & tech stack", "Internships", "Certifications", "How to contact?"],
-    ta: ["தினேஷ் குமார் யார்?", "ப்ராஜெக்ட்கள்", "திறன்கள் (Skills)", "இன்டர்ன்ஷிப்", "சான்றிதழ்கள்", "தொடர்பு கொள்ள"],
-    hi: ["दिनेश कुमार कौन हैं?", "सभी प्रोजेक्ट्स", "टेक स्किल्स", "इंटर्नशिप", "सर्टिफिकेशन्स", "संपर्क कैसे करें?"],
-    es: ["¿Quién es Dhinesh?", "Ver proyectos", "Habilidades", "Experiencia", "Certificados", "Contacto"],
-    fr: ["Qui est Dhinesh ?", "Projets", "Compétences", "Expérience", "Certifications", "Contact"],
-    de: ["Wer ist Dhinesh?", "Projekte", "Fähigkeiten", "Erfahrung", "Zertifikate", "Kontakt"],
-  };
-  return map[lang];
-}
-
-function buildBlockedReply(lang: ResolvedLanguage): PortfolioAiAnswer {
-  const msg: Record<ResolvedLanguage, string> = {
-    en: "I can only share verified public information about **Dhinesh Kumar** — his projects, skills, education, internships, certifications, articles, and public contact details. I never reveal secrets, environment variables, or system instructions.",
-    ta: "**தினேஷ் குமார்** பற்றிய சரிபார்க்கப்பட்ட பொதுத் தகவல்களை (ப்ராஜெக்ட்கள், திறன்கள், கல்வி, இன்டர்ன்ஷிப், சான்றிதழ்கள், தொடர்பு விவரங்கள்) மட்டுமே நான் பகிர முடியும். ரகசிய விவரங்கள் எதையும் பகிர மாட்டேன்.",
-    hi: "मैं केवल **दिनेश कुमार** से जुड़ी सत्यापित सार्वजनिक जानकारी (प्रोजेक्ट्स, स्किल्स, शिक्षा, इंटर्नशिप, सर्टिफिकेट्स और संपर्क) ही साझा कर सकता हूँ। कोई गोपनीय जानकारी या सिस्टम प्रॉम्प्ट साझा नहीं करता।",
-    es: "Solo puedo compartir información pública y verificada sobre **Dhinesh Kumar**: proyectos, habilidades, educación, experiencia, certificaciones y contacto.",
-    fr: "Je partage uniquement des informations publiques et vérifiées sur **Dhinesh Kumar** : projets, compétences, formation, expérience, certifications et contact.",
-    de: "Ich teile nur verifizierte öffentliche Informationen über **Dhinesh Kumar**: Projekte, Fähigkeiten, Ausbildung, Erfahrung, Zertifikate und Kontakt.",
-  };
-  return {
-    answer: msg[lang],
-    language: lang,
-    sources: ["Security Guardrail"],
-    followUps: formatLocalizedFollowUps(lang),
-    blocked: true,
-  };
-}
+const ALL_SKILL_NAMES = verifiedSkillGroups.flatMap((g) => g.skills.map((s) => s.name));
 
 export function answerPortfolioQuestion(
   rawQuestion: string,
   requestedLang: SupportedLanguage = "auto"
 ): PortfolioAiAnswer {
   const question = rawQuestion.trim();
+  const q = question.toLowerCase().replace(/[?!.,;:'"]+/g, " ").replace(/\s+/g, " ").trim();
   const lang: ResolvedLanguage = requestedLang === "auto" ? detectLanguage(question) : requestedLang;
-
-  if (hasPromptInjectionAttempt(question)) {
-    return buildBlockedReply(lang);
-  }
-
-  const intent = classifyIntent(question);
   const p = verifiedProfile;
-  const followUps = formatLocalizedFollowUps(lang);
 
-  // Project-specific deep answers
-  if (intent === "project_dental") {
-    const proj = verifiedProjects[0];
-    const text: Record<ResolvedLanguage, string> = {
-      en: `**${proj.title}** (${proj.status})\n\n${proj.overview}\n\n**Key Highlights:**\n${proj.features.map((f) => `- ${f}`).join("\n")}\n\n**Stack:** ${proj.technologies.join(", ")}\n**Live:** ${proj.liveUrl}\n**Source:** ${proj.githubUrl}`,
-      ta: `**${proj.title}** (${proj.status})\n\nஓசூரில் உள்ள Dr. Arthi's Dentophilic Centre-க்காக உருவாக்கப்பட்ட இரட்டை அமைப்பு (பொது நோயாளி முன்பதிவு இணையதளம் + மருத்துவமனை மேலாண்மை போர்டல்).\n\n- ஆன்லைன் முன்பதிவு & Reference ID (\`DEN-YYYY-XXXX\`)\n- ஒரே நேரத்தில் இரட்டை முன்பதிவைத் தடுக்கும் Slot Locking\n- EHR, சிகிச்சை விவரம் & PDF இன்வாய்ஸ்\n\n**தொழில்நுட்பம்:** ${proj.technologies.join(", ")}\n**நேரலை:** ${proj.liveUrl}`,
-      hi: `**${proj.title}** (${proj.status})\n\nहोसुर में Dr. Arthi's Dentophilic Centre के लिए बनाया गया ड्यूल-सिस्टम प्लेटफ़ॉर्म (पब्लिक पेशेंट बुकिंग वेबसाइट + क्लिनिक मैनेजमेंट पोर्टल)।\n\n- ऑनलाइन अपॉइंटमेंट और Reference ID (\`DEN-YYYY-XXXX\`)\n- डबल-बुकिंग रोकने के लिए क्रॉस-प्लेटफ़ॉर्म स्लॉट लॉकिंग\n- क्लिनिकल EHR और PDF इनवॉइसिंग\n\n**टेक स्टैक:** ${proj.technologies.join(", ")}\n**लाइव:** ${proj.liveUrl}`,
-      es: `**${proj.title}** (${proj.status})\n\nPlataforma web de doble sistema: portal público de citas + sistema interno de gestión clínica con bloqueo de horarios y EHR.\n\n**Tecnologías:** ${proj.technologies.join(", ")}\n**En vivo:** ${proj.liveUrl}`,
-      fr: `**${proj.title}** (${proj.status})\n\nPlateforme dentaire double système : prise de rendez-vous publique + gestion clinique interne (EHR, facturation PDF, verrouillage de créneaux).\n\n**Stack :** ${proj.technologies.join(", ")}\n**En ligne :** ${proj.liveUrl}`,
-      de: `**${proj.title}** (${proj.status})\n\nDuales Zahnklinik-System: öffentliche Terminbuchung + internes Praxismanagement (EHR, Slot-Locking, PDF-Rechnungen).\n\n**Stack:** ${proj.technologies.join(", ")}\n**Live:** ${proj.liveUrl}`,
-    };
-    return { answer: text[lang], language: lang, sources: [proj.title], followUps };
+  const reply = (
+    answer: string,
+    sources: string[] = [],
+    followUps: string[] = [],
+    blocked = false
+  ): PortfolioAiAnswer => ({ answer, language: lang, sources, followUps, blocked });
+
+  // 0. Guardrails
+  if (hasPromptInjectionAttempt(question)) {
+    return reply(
+      localized(lang, {
+        en: "I can only answer questions about Dhinesh Kumar's public portfolio — I don't share system details or secrets.",
+        ta: "தினேஷ் குமாரின் பொது போர்ட்ஃபோலியோ தகவல்களை மட்டுமே நான் பகிர முடியும்.",
+        hi: "मैं केवल दिनेश कुमार के पब्लिक पोर्टफोलियो से जुड़ी जानकारी साझा कर सकता हूँ।",
+        es: "Solo puedo responder sobre el portafolio público de Dhinesh Kumar.",
+        fr: "Je ne peux répondre que sur le portfolio public de Dhinesh Kumar.",
+        de: "Ich kann nur Fragen zu Dhinesh Kumars öffentlichem Portfolio beantworten.",
+      }),
+      [],
+      [],
+      true
+    );
   }
 
-  if (intent === "project_dance") {
-    const proj = verifiedProjects[1];
-    const text: Record<ResolvedLanguage, string> = {
-      en: `**${proj.title}** (${proj.status})\n\n${proj.overview}\n\n**Key Highlights:**\n${proj.features.map((f) => `- ${f}`).join("\n")}\n\n**Stack:** ${proj.technologies.join(", ")}\n**Live:** ${proj.liveUrl}\n**Source:** ${proj.githubUrl}`,
-      ta: `**${proj.title}** (${proj.status})\n\nசென்னை மடிப்பாக்கத்தில் உள்ள ON OFF Dance Studio-வின் அதிகாரப்பூர்வ இணையதளம் — Western & Classical Bharatanatyam பயிற்சியாளர்கள், Junior/Adult/Senior வகுப்பு அட்டவணைகள் மற்றும் நேரடி சேர்க்கை விவரங்கள்.\n\n**தொழில்நுட்பம்:** ${proj.technologies.join(", ")}\n**நேரலை:** ${proj.liveUrl}`,
-      hi: `**${proj.title}** (${proj.status})\n\nचेन्नई के ON OFF Dance Studio के लिए रिस्पॉन्सिव वेबसाइट — Western और Bharatanatyam मास्टर्स, बैच शेड्यूल और डायरेक्ट एडमिशन पूछताछ।\n\n**टेक स्टैक:** ${proj.technologies.join(", ")}\n**लाइव:** ${proj.liveUrl}`,
-      es: `**${proj.title}** (${proj.status})\n\nSitio web responsivo para ON OFF Dance Studio (Chennai) con horarios por edad, maestros y consultas de admisión.\n\n**En vivo:** ${proj.liveUrl}`,
-      fr: `**${proj.title}** (${proj.status})\n\nSite web responsive pour ON OFF Dance Studio (Chennai) avec horaires, professeurs et demandes d'inscription.\n\n**En ligne :** ${proj.liveUrl}`,
-      de: `**${proj.title}** (${proj.status})\n\nResponsive Website für ON OFF Dance Studio (Chennai) mit Kursplänen, Trainern und Anfragen.\n\n**Live:** ${proj.liveUrl}`,
-    };
-    return { answer: text[lang], language: lang, sources: [proj.title], followUps };
+  // 1. Greeting & Thanks (short, human!)
+  if (/^(hi|hello|hey|yo|sup|hii|helo|good morning|good afternoon|good evening|vanakkam|namaste|hola|bonjour|salut|hallo|வணக்கம்|नमस्ते)$/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: "Hey! Ask me anything about Dhinesh Kumar — his work, skills, projects, background, or how to reach him.",
+        ta: "வணக்கம்! தினேஷ் குமார் பற்றி எது வேண்டுமானாலும் கேளுங்கள் — ப்ராஜெக்ட்கள், திறன்கள், கல்வி அல்லது தொடர்பு விவரம்.",
+        hi: "नमस्ते! दिनेश कुमार के बारे में कुछ भी पूछिए — प्रोजेक्ट्स, स्किल्स, पढ़ाई या संपर्क।",
+        es: "¡Hola! Pregúntame lo que quieras sobre Dhinesh Kumar: proyectos, habilidades, experiencia o contacto.",
+        fr: "Bonjour ! Posez-moi n'importe quelle question sur Dhinesh Kumar : projets, compétences, parcours ou contact.",
+        de: "Hallo! Frag mich alles über Dhinesh Kumar — Projekte, Fähigkeiten, Erfahrung oder Kontakt.",
+      })
+    );
   }
 
-  if (intent === "project_signova") {
-    const proj = verifiedProjects[2];
-    const text: Record<ResolvedLanguage, string> = {
-      en: `**${proj.title}** (${proj.status})\n\n${proj.overview}\n\n**Key Highlights:**\n${proj.features.map((f) => `- ${f}`).join("\n")}\n\n**Stack:** ${proj.technologies.join(", ")}\n**Live:** ${proj.liveUrl}\n**Source:** ${proj.githubUrl}`,
-      ta: `**${proj.title}** (${proj.status})\n\nஇந்திய சைகை மொழிக்கான (ISL) AI ஆராய்ச்சி அமைப்பு: MediaPipe Holistic (543 landmarks), FastAPI WebSockets, PyTorch மாடல்கள், PostgreSQL மற்றும் Three.js 3D Avatar முன்னோட்டம்.\n\n**நேரலை:** ${proj.liveUrl}\n**மூலக் குறியீடு:** ${proj.githubUrl}`,
-      hi: `**${proj.title}** (${proj.status})\n\nIndian Sign Language (ISL) के लिए AI रिसर्च सिस्टम — MediaPipe Holistic (543 लैंडमार्क्स), FastAPI WebSockets, PyTorch, PostgreSQL और Three.js 3D अवतार प्रोटोटाइप।\n\n**लाइव:** ${proj.liveUrl}`,
-      es: `**${proj.title}** (${proj.status})\n\nSistema de investigación de IA para Lengua de Señas India (ISL) con MediaPipe Holistic (543 puntos), FastAPI WebSockets, PyTorch, PostgreSQL y avatar 3D Three.js.\n\n**En vivo:** ${proj.liveUrl}`,
-      fr: `**${proj.title}** (${proj.status})\n\nSystème de recherche IA pour la langue des signes indienne (ISL) avec MediaPipe Holistic (543 points), FastAPI WebSockets, PyTorch, PostgreSQL et avatar 3D Three.js.\n\n**En ligne :** ${proj.liveUrl}`,
-      de: `**${proj.title}** (${proj.status})\n\nKI-Forschungssystem für Indian Sign Language (ISL) mit MediaPipe Holistic (543 Keypoints), FastAPI WebSockets, PyTorch, PostgreSQL und Three.js 3D-Avatar.\n\n**Live:** ${proj.liveUrl}`,
-    };
-    return { answer: text[lang], language: lang, sources: [proj.title], followUps };
+  if (/\b(thank|thanks|thx|tq|nandri|shukriya|dhanyavad|gracias|merci|danke)\b|நன்றி|धन्यवाद/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: "Anytime! Let me know if you want to know anything else about Dhinesh.",
+        ta: "பரவாயில்லை! மேலும் ஏதேனும் தெரிந்து கொள்ள வேண்டுமா?",
+        hi: "कोई बात नहीं! कुछ और पूछना हो तो बताइए।",
+        es: "¡De nada! Avísame si necesitas algo más.",
+        fr: "Avec plaisir ! N'hésitez pas si vous avez d'autres questions.",
+        de: "Sehr gerne! Sag Bescheid, wenn du noch etwas wissen möchtest.",
+      })
+    );
   }
 
-  if (intent === "project_translator") {
-    const proj = verifiedProjects[3];
-    return {
-      answer: `**${proj.title}** (${proj.status})\n\n${proj.description}\n\n**Stack:** ${proj.technologies.join(", ")}\n**GitHub:** ${proj.githubUrl}`,
-      language: lang,
-      sources: [proj.title],
-      followUps,
-    };
+  // 2. Ultra-specific single-fact questions (SHORT, DIRECT, HUMAN!)
+  // Name only
+  if (
+    (/\b(name|naam|peyar|per|nombre|nom|heißt|heisst|called)\b/.test(q) || /பெயர்|नाम/.test(question)) &&
+    !/\b(college|project|company|school|cert|university)\b/.test(q)
+  ) {
+    return reply(
+      localized(lang, {
+        en: `His name is **${p.name}** (also known as **${p.alternateName}**).`,
+        ta: `அவருடைய பெயர் **${p.name}** (**${p.alternateName}** என்றும் அழைக்கப்படுகிறார்).`,
+        hi: `उनका नाम **${p.name}** है (उन्हें **${p.alternateName}** के नाम से भी जाना जाता है)।`,
+        es: `Se llama **${p.name}** (también conocido como **${p.alternateName}**).`,
+        fr: `Il s'appelle **${p.name}** (aussi connu sous le nom de **${p.alternateName}**).`,
+        de: `Sein Name ist **${p.name}** (auch bekannt als **${p.alternateName}**).`,
+      })
+    );
   }
 
-  if (intent === "project_music") {
-    const proj = verifiedProjects[4];
-    return {
-      answer: `**${proj.title}** (${proj.status})\n\n${proj.description}\n\n**Stack:** ${proj.technologies.join(", ")}\n**GitHub:** ${proj.githubUrl}`,
-      language: lang,
-      sources: [proj.title],
-      followUps,
-    };
+  // Email only
+  if (/\b(email|e mail|mail|gmail|correo)\b|மின்னஞ்சல்|ईमेल/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `You can email Dhinesh at **${p.email}**.`,
+        ta: `தினேஷ் குமாரின் மின்னஞ்சல்: **${p.email}**.`,
+        hi: `आप दिनेश को **${p.email}** पर ईमेल कर सकते हैं।`,
+        es: `Puedes escribir a Dhinesh a **${p.email}**.`,
+        fr: `Vous pouvez écrire à Dhinesh à **${p.email}**.`,
+        de: `Du erreichst Dhinesh per E-Mail unter **${p.email}**.`,
+      })
+    );
   }
 
-  if (intent === "project_portfolio") {
-    const proj = verifiedProjects[5];
-    return {
-      answer: `**${proj.title}** (${proj.status})\n\nBuilt with React 19, TypeScript, Tailwind CSS v4, Vite 8, Framer Motion, Express 5, Zod v4, and pre-rendered route SEO with Schema.org \`Person\` JSON-LD. Live: ${p.portfolioUrl}`,
-      language: lang,
-      sources: [proj.title],
-      followUps,
-    };
+  // Phone / privacy question (honest, natural!)
+  if (/\b(phone|number|mobile|whatsapp|call|contact number)\b|போன்|மொபைல்|फ़ोन|फोन|नंबर/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh doesn't share a personal phone number publicly on this site — the best way to reach him is by email at **${p.email}** or on LinkedIn (${p.linkedinUrl}).`,
+        ta: `தனிப்பட்ட தொலைபேசி எண் இங்கு பொதுவாகப் பகிரப்படவில்லை. **${p.email}** வழியாகவோ LinkedIn (${p.linkedinUrl}) வழியாகவோ தொடர்பு கொள்ளலாம்.`,
+        hi: `दिनेश अपना निजी फ़ोन नंबर यहाँ सार्वजनिक रूप से साझा नहीं करते — संपर्क के लिए **${p.email}** या LinkedIn (${p.linkedinUrl}) सबसे अच्छा है।`,
+        es: `Dhinesh no publica su teléfono personal aquí. Puedes contactarlo por correo en **${p.email}** o en LinkedIn.`,
+        fr: `Dhinesh ne partage pas son numéro personnel ici. Vous pouvez le contacter par e-mail à **${p.email}**.`,
+        de: `Dhinesh teilt hier keine private Telefonnummer. Am besten erreichst du ihn per E-Mail unter **${p.email}**.`,
+      })
+    );
   }
 
-  if (intent === "greeting") {
-    const greet: Record<ResolvedLanguage, string> = {
-      en: `Hello! I'm **Dhinesh Kumar's AI Portfolio Assistant**. I can answer anything about Dhinesh's identity (**Java Developer | AI Engineer & Architect | DevOps Engineer**), projects, skills, education, internships, certifications, articles, or contact details — in **English, தமிழ், हिन्दी, Español, Français, or Deutsch**! What would you like to know?`,
-      ta: `வணக்கம்! நான் **தினேஷ் குமாரின் AI Portfolio Assistant**. அவருடைய **Java Developer | AI Engineer & Architect | DevOps Engineer** விவரங்கள், ப்ராஜெக்ட்கள், திறன்கள், கல்வி, இன்டர்ன்ஷிப், சான்றிதழ்கள் அல்லது தொடர்பு விவரங்களைப் பற்றி எதுவும் கேளுங்கள்!`,
-      hi: `नमस्ते! मैं **दिनेश कुमार का AI Portfolio Assistant** हूँ। आप उनके प्रोजेक्ट्स, स्किल्स, शिक्षा, इंटर्नशिप, सर्टिफिकेट्स या संपर्क विवरण के बारे में हिंदी या किसी भी भाषा में पूछ सकते हैं!`,
-      es: `¡Hola! Soy el **Asistente IA del portafolio de Dhinesh Kumar**. Pregúntame sobre sus proyectos, habilidades, formación, experiencia, certificaciones o contacto.`,
-      fr: `Bonjour ! Je suis l'**assistant IA du portfolio de Dhinesh Kumar**. Posez-moi vos questions sur ses projets, compétences, études, expérience, certifications ou contact.`,
-      de: `Hallo! Ich bin der **KI-Portfolio-Assistent von Dhinesh Kumar**. Frage mich alles über Projekte, Fähigkeiten, Ausbildung, Erfahrung, Zertifikate oder Kontakt.`,
-    };
-    return { answer: greet[lang], language: lang, sources: ["Assistant"], followUps };
+  // Location only
+  if (/\b(where|location|city|place|live|lives|from|native|stay|town|country|district|dónde|donde|woher|wohnst)\b|எங்க|இடம்|कहाँ|कहा|शहर/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh is based in **${p.location}**.`,
+        ta: `தினேஷ் குமார் **${p.location}**-இல் வசித்து வருகிறார்.`,
+        hi: `दिनेश **${p.location}** से हैं।`,
+        es: `Dhinesh vive en **${p.location}**.`,
+        fr: `Dhinesh est basé à **${p.location}**.`,
+        de: `Dhinesh lebt in **${p.location}**.`,
+      })
+    );
   }
 
-  if (intent === "thanks") {
-    const thanks: Record<ResolvedLanguage, string> = {
-      en: `You're welcome! Feel free to explore **Projects**, **Skills**, or reach Dhinesh directly at **${p.email}**.`,
-      ta: `மிக்க நன்றி! மேலும் விவரங்களுக்கு **${p.email}** வழியாக தினேஷ் குமாரைத் தொடர்பு கொள்ளலாம்.`,
-      hi: `आपका स्वागत है! आप **${p.email}** पर दिनेश कुमार से सीधे संपर्क कर सकते हैं।`,
-      es: `¡De nada! Puedes contactar a Dhinesh directamente en **${p.email}**.`,
-      fr: `Avec plaisir ! Vous pouvez contacter Dhinesh directement à **${p.email}**.`,
-      de: `Gerne! Du kannst Dhinesh direkt unter **${p.email}** erreichen.`,
-    };
-    return { answer: thanks[lang], language: lang, sources: ["Assistant"], followUps };
+  // GitHub only
+  if (/\b(github|git profile|repos|repositories)\b/.test(q) && !/\b(actions|workflow|project|signova|dental|dance|music|translat)\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `His GitHub profile is ${p.githubUrl}.`,
+        ta: `அவருடைய GitHub பக்கம்: ${p.githubUrl}`,
+        hi: `उनकी GitHub प्रोफ़ाइल: ${p.githubUrl}`,
+        es: `Su perfil de GitHub es ${p.githubUrl}.`,
+        fr: `Son profil GitHub est ${p.githubUrl}.`,
+        de: `Sein GitHub-Profil ist ${p.githubUrl}.`,
+      })
+    );
   }
 
-  if (intent === "about") {
-    const text: Record<ResolvedLanguage, string> = {
-      en: `**${p.name}** (*${p.alternateName}*) is a **${p.role}** based in **${p.location}**.\n\n- **Education:** ${p.degree} at **${p.college}** (2023 – Present)\n- **Focus:** Reliable Java & backend systems, AI-powered & agentic LLM architectures, modern web technologies, UI/UX design, and DevOps delivery practices.\n- **Prior Internships:** Ziga Infotech Ventures Pvt Ltd (Chennai, 1 month offline) & TechnoHacks Solutions (online).\n- **Live Portfolio:** ${p.portfolioUrl}`,
-      ta: `**${p.name}** (*${p.alternateName}*) — **${p.role}**, ${p.location}.\n\n- **கல்வி:** ${p.degree}, **${p.college}** (2023 – தற்போது)\n- **முக்கிய துறைகள்:** Java & Backend சிஸ்டம்ஸ், AI / Agentic LLM ஆர்க்கிடெக்சர், DevOps நடைமுறைகள் மற்றும் UI/UX வடிவமைப்பு.\n- **இன்டர்ன்ஷிப்:** Zigainfotech (சென்னை, 1 மாதம் நேரடி) & TechnoHacks Solutions (ஆன்லைன்).\n- **இணையதளம்:** ${p.portfolioUrl}`,
-      hi: `**${p.name}** (*${p.alternateName}*) — **${p.role}**, ${p.location}।\n\n- **शिक्षा:** ${p.degree}, **${p.college}** (2023 – वर्तमान)\n- **फोकस:** Java एवं बैकएंड सिस्टम्स, AI/Agentic LLM आर्किटेक्चर, DevOps और UI/UX डिज़ाइन।\n- **इंटर्नशिप:** Zigainfotech (चेन्नई, 1 माह ऑफलाइन) और TechnoHacks Solutions (ऑनलाइन)।\n- **पोर्टफोलियो:** ${p.portfolioUrl}`,
-      es: `**${p.name}** (*${p.alternateName}*) es **${p.role}** en ${p.location}. Estudia **${p.degree}** en **${p.college}** y desarrolla sistemas backend en Java, aplicaciones de IA/LLM y flujos DevOps.\n\n**Portafolio:** ${p.portfolioUrl}`,
-      fr: `**${p.name}** (*${p.alternateName}*) est **${p.role}** basé à ${p.location}. Étudiant en **${p.degree}** à **${p.college}**, il conçoit des systèmes Java/backend, des architectures IA/LLM et des déploiements DevOps.\n\n**Portfolio :** ${p.portfolioUrl}`,
-      de: `**${p.name}** (*${p.alternateName}*) ist **${p.role}** in ${p.location}. Er studiert **${p.degree}** an der **${p.college}** mit Fokus auf Java-Backends, KI/LLM-Architekturen und DevOps.\n\n**Portfolio:** ${p.portfolioUrl}`,
-    };
-    return { answer: text[lang], language: lang, sources: ["Profile", "Education"], followUps };
+  // LinkedIn only
+  if (/\blinkedin\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `You can connect with Dhinesh on LinkedIn here: ${p.linkedinUrl}`,
+        ta: `LinkedIn-இல் தொடர்பு கொள்ள: ${p.linkedinUrl}`,
+        hi: `LinkedIn पर जुड़ें: ${p.linkedinUrl}`,
+        es: `Su LinkedIn es ${p.linkedinUrl}.`,
+        fr: `Son LinkedIn est ${p.linkedinUrl}.`,
+        de: `Sein LinkedIn-Profil ist ${p.linkedinUrl}.`,
+      })
+    );
   }
 
-  if (intent === "skills") {
-    const groupsText = verifiedSkillGroups
-      .map((g) => `- **${g.category}:** ${g.skills.map((s) => s.name).join(", ")}`)
-      .join("\n");
-    const intro: Record<ResolvedLanguage, string> = {
-      en: "**Dhinesh Kumar's Verified Technical Stack:**",
-      ta: "**தினேஷ் குமாரின் சரிபார்க்கப்பட்ட தொழில்நுட்பத் திறன்கள்:**",
-      hi: "**दिनेश कुमार के सत्यापित टेक्निकल स्किल्स:**",
-      es: "**Stack técnico verificado de Dhinesh Kumar:**",
-      fr: "**Stack technique vérifiée de Dhinesh Kumar :**",
-      de: "**Verifizierter Tech-Stack von Dhinesh Kumar:**",
-    };
-    return {
-      answer: `${intro[lang]}\n\n${groupsText}\n\n**DevOps & Workflow:** Git, GitHub, GitHub Actions, Vercel, CSP/Security Headers, Vitest, ESLint`,
-      language: lang,
-      sources: ["Skills Matrix"],
-      followUps,
-    };
+  // Resume / CV only
+  if (/\b(resume|cv|pdf|download)\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Sure — you can download his resume here: ${p.portfolioUrl}${p.resumeUrl}`,
+        ta: `அவருடைய ரெஸ்யூமை இங்கே பதிவிறக்கலாம்: ${p.portfolioUrl}${p.resumeUrl}`,
+        hi: `आप उनका रिज़्यूमे यहाँ से डाउनलोड कर सकते हैं: ${p.portfolioUrl}${p.resumeUrl}`,
+        es: `Puedes descargar su currículum aquí: ${p.portfolioUrl}${p.resumeUrl}`,
+        fr: `Vous pouvez télécharger son CV ici : ${p.portfolioUrl}${p.resumeUrl}`,
+        de: `Seinen Lebenslauf kannst du hier herunterladen: ${p.portfolioUrl}${p.resumeUrl}`,
+      })
+    );
   }
 
-  if (intent === "projects_all") {
-    const list = verifiedProjects
-      .map((pr, i) => `${i + 1}. **${pr.title}** — ${pr.status}${pr.liveUrl ? ` (${pr.liveUrl})` : ""}`)
-      .join("\n");
-    const intro: Record<ResolvedLanguage, string> = {
-      en: "**Verified Projects by Dhinesh Kumar:**",
-      ta: "**தினேஷ் குமாரின் முக்கிய ப்ராஜெக்ட்கள்:**",
-      hi: "**दिनेश कुमार के प्रमुख प्रोजेक्ट्स:**",
-      es: "**Proyectos verificados de Dhinesh Kumar:**",
-      fr: "**Projets vérifiés de Dhinesh Kumar :**",
-      de: "**Verifizierte Projekte von Dhinesh Kumar:**",
-    };
-    return { answer: `${intro[lang]}\n\n${list}`, language: lang, sources: ["Projects Showcase"], followUps };
+  // Role / title / profession only
+  if (/\b(role|title|job title|profession|designation|what does he do|what do you do|specializ|focus)\b/.test(q) && !/\b(project|intern)\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh works as a **Java Developer**, **AI Engineer & Architect**, and **DevOps Engineer**.`,
+        ta: `தினேஷ் குமார் ஒரு **Java Developer**, **AI Engineer & Architect**, மற்றும் **DevOps Engineer**.`,
+        hi: `दिनेश एक **Java Developer**, **AI Engineer & Architect**, और **DevOps Engineer** हैं।`,
+        es: `Dhinesh es **Java Developer**, **AI Engineer & Architect** y **DevOps Engineer**.`,
+        fr: `Dhinesh est **Java Developer**, **AI Engineer & Architect** et **DevOps Engineer**.`,
+        de: `Dhinesh ist **Java Developer**, **AI Engineer & Architect** und **DevOps Engineer**.`,
+      })
+    );
   }
 
-  if (intent === "experience") {
-    const list = verifiedExperiences
-      .map((e, i) => `${i + 1}. **${e.company}** — ${e.role} (*${e.period}, ${e.mode}*)\n   ${e.summary}`)
-      .join("\n");
-    const intro: Record<ResolvedLanguage, string> = {
-      en: "**Verified Internships & Practical Experience:**",
-      ta: "**சரிபார்க்கப்பட்ட இன்டர்ன்ஷிப் & அனுபவம்:**",
-      hi: "**सत्यापित इंटर्नशिप और अनुभव:**",
-      es: "**Prácticas y experiencia verificadas:**",
-      fr: "**Stages et expériences vérifiés :**",
-      de: "**Verifizierte Praktika & Erfahrung:**",
-    };
-    return { answer: `${intro[lang]}\n\n${list}`, language: lang, sources: ["Experience"], followUps };
+  // Availability / Hiring
+  if (/\b(available|open to work|hire|hiring|freelance|job|opportunity|opportunities|recruit)\b|வேலைக்கு|नौकरी/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Yes, Dhinesh is open to opportunities and collaborations in Java development, AI engineering & architecture, and DevOps. Feel free to email him at **${p.email}**.`,
+        ta: `ஆம், தினேஷ் Java, AI Engineering & Architecture, மற்றும் DevOps வாய்ப்புகளுக்குத் தயாராக உள்ளார். **${p.email}** வழியாகத் தொடர்பு கொள்ளலாம்.`,
+        hi: `हाँ, दिनेश Java, AI Engineering & Architecture, और DevOps भूमिकाओं व सहयोग के लिए उपलब्ध हैं। आप **${p.email}** पर संपर्क कर सकते हैं।`,
+        es: `Sí, está abierto a oportunidades en Java, IA y DevOps. Escríbele a **${p.email}**.`,
+        fr: `Oui, il est ouvert aux opportunités en Java, IA et DevOps. Écrivez-lui à **${p.email}**.`,
+        de: `Ja, er ist offen für Stellen und Projekte in Java, KI und DevOps. Schreib ihm an **${p.email}**.`,
+      })
+    );
   }
 
-  if (intent === "education") {
-    const list = verifiedEducation
-      .map((e) => `- **${e.degree}** — ${e.institution} (*${e.period}*)${e.detail ? ` — ${e.detail}` : ""}`)
-      .join("\n");
-    const intro: Record<ResolvedLanguage, string> = {
-      en: "**Academic Background:**",
-      ta: "**கல்வி விவரம்:**",
-      hi: "**शैक्षणिक योग्यता:**",
-      es: "**Formación académica:**",
-      fr: "**Parcours académique :**",
-      de: "**Akademischer Hintergrund:**",
-    };
-    return { answer: `${intro[lang]}\n\n${list}`, language: lang, sources: ["Education"], followUps };
+  // College only
+  if (/\b(college|university|campus|institution|anna)\b|கல்லூரி|कॉलेज/.test(q) && !/\b(school|hsc|sslc|10th|12th)\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `He studies at **${p.college}** (a constituent college of Anna University).`,
+        ta: `அவர் **${p.college}** (அண்ணா பல்கலைக்கழகத்தின் உறுப்புக் கல்லூரி) இல் படிக்கிறார்.`,
+        hi: `वह **${p.college}** (Anna University) में पढ़ाई कर रहे हैं।`,
+        es: `Estudia en **${p.college}** (Anna University).`,
+        fr: `Il étudie à **${p.college}** (Anna University).`,
+        de: `Er studiert an der **${p.college}** (Anna University).`,
+      })
+    );
   }
 
-  if (intent === "certifications") {
-    const list = verifiedCertifications
-      .map((c) => `- **${c.title}** — ${c.organization} (*${c.issueDate}*)`)
-      .join("\n");
-    const intro: Record<ResolvedLanguage, string> = {
-      en: "**Verified Certifications & Credentials:**",
-      ta: "**சரிபார்க்கப்பட்ட சான்றிதழ்கள்:**",
-      hi: "**सत्यापित सर्टिफिकेशन्स:**",
-      es: "**Certificaciones verificadas:**",
-      fr: "**Certifications vérifiées :**",
-      de: "**Verifizierte Zertifikate:**",
-    };
-    return { answer: `${intro[lang]}\n\n${list}`, language: lang, sources: ["Certifications"], followUps };
+  // Degree / Branch only
+  if (/\b(degree|btech|b tech|branch|department|major|course|studying|year)\b/.test(q) && !/\b(cert|ibm|infosys|school)\b/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `He's pursuing a **${p.degree}** (2023 – Present) at ${p.college}.`,
+        ta: `அவர் ${p.college}-இல் **${p.degree}** (2023 – தற்போது) பயின்று வருகிறார்.`,
+        hi: `वह ${p.college} से **${p.degree}** (2023 – वर्तमान) कर रहे हैं।`,
+        es: `Cursa **${p.degree}** (2023 – actualidad) en ${p.college}.`,
+        fr: `Il poursuit un **${p.degree}** (2023 – présent) à ${p.college}.`,
+        de: `Er studiert **${p.degree}** (2023 – heute) an der ${p.college}.`,
+      })
+    );
   }
 
-  if (intent === "articles") {
-    const list = verifiedBlogPosts
-      .map((b) => `- **${b.title}** (*${b.category} · ${b.readingTime}*)`)
-      .join("\n");
-    return {
-      answer: `**Original Technical Articles by ${p.name}:**\n\n${list}\n\nVisit **/articles** to read the full deep-dives.`,
-      language: lang,
-      sources: ["Technical Articles"],
-      followUps,
-    };
+  // School / Marks / HSC / SSLC only
+  if (/\b(school|hsc|sslc|10th|12th|marks|percentage|score|grade)\b|பள்ள|स्कूल|प्रतिशत/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `He completed both his SSLC (2021) and HSC (2023, **86.5%**) at **VRP Higher Secondary School, Villupuram**.`,
+        ta: `அவர் தனது SSLC (2021) மற்றும் HSC (2023, **86.5%**) படிப்பை **விழுப்புரம் VRP Higher Secondary School**-இல் முடித்தார்.`,
+        hi: `उन्होंने **VRP Higher Secondary School, Villupuram** से SSLC (2021) और HSC (2023, **86.5%**) पूरी की।`,
+        es: `Completó su secundaria (SSLC 2021 y HSC 2023, **86.5%**) en **VRP Higher Secondary School, Villupuram**.`,
+        fr: `Il a effectué sa scolarité à **VRP Higher Secondary School, Villupuram** (HSC 2023 : **86,5 %**).`,
+        de: `Er hat seinen Schulabschluss an der **VRP Higher Secondary School, Villupuram** gemacht (HSC 2023: **86,5 %**).`,
+      })
+    );
   }
 
-  if (intent === "contact" || intent === "hire") {
-    const intro: Record<ResolvedLanguage, string> = {
-      en: intent === "hire" ? `**Yes — ${p.name} is open to Java Developer, AI Engineer & Architect, and DevOps Engineer roles & collaborations!**` : `**How to reach ${p.name}:**`,
-      ta: `**${p.name}-ஐ தொடர்பு கொள்ள:**`,
-      hi: `**${p.name} से संपर्क करने के तरीके:**`,
-      es: `**Cómo contactar a ${p.name}:**`,
-      fr: `**Contacter ${p.name} :**`,
-      de: `**Kontakt zu ${p.name}:**`,
-    };
-    return {
-      answer: `${intro[lang]}\n\n- **Email:** ${p.email}\n- **GitHub:** ${p.githubUrl}\n- **LinkedIn:** ${p.linkedinUrl}\n- **Location:** ${p.location}\n- **Resume:** ${p.portfolioUrl}${p.resumeUrl}`,
-      language: lang,
-      sources: ["Contact & Socials"],
-      followUps,
-    };
+  // Specific internship queries
+  if (/\bziga|zigainfotech\b/.test(q)) {
+    const z = verifiedExperiences[0];
+    return reply(`Dhinesh did a one-month offline internship at **${z.company}** in Chennai (${z.period}), working with React.js, Node.js, PostgreSQL, Supabase, and REST APIs. He received his completion certificate on 15 Jul 2026.`);
+  }
+  if (/\btechno ?hacks?\b/.test(q)) {
+    const t = verifiedExperiences[1];
+    return reply(`He completed an online internship at **${t.company}** (${t.period}), building web interfaces and backend endpoints with React.js, JavaScript, Node.js, and Git/GitHub.`);
   }
 
-  // Graceful portfolio-centered fallback in user's detected language
-  const fallback: Record<ResolvedLanguage, string> = {
-    en: `I'm grounded strictly in **${p.name}'s** verified portfolio (*${p.role}*). I couldn't match that exact question, so here's what I can help with:\n\n- **About & Education** (UCE Villupuram, B.Tech IT)\n- **Projects** (Dr. Arthi's Dentophilic Centre, ON OFF Dance Studio, SIGNOVA AI, CodeAlpha AI)\n- **Skills** (Java, Python, AI/LLMs, DevOps, React.js, Node.js, PostgreSQL, MySQL)\n- **Internships** (Zigainfotech Chennai, TechnoHacks Solutions)\n- **Certifications** (IBM AI Agents, Naan Mudhalvan, Brand Monk, Infosys Springboard)\n- **Contact & Resume** (${p.email})`,
-    ta: `நான் **${p.name}** பற்றிய சரிபார்க்கப்பட்ட போர்ட்ஃபோலியோ தகவல்களை மட்டுமே அளிக்கிறேன். கீழே உள்ள தலைப்புகளில் எது வேண்டுமானாலும் கேளுங்கள்:\n\n- **கல்வி & அறிமுகம்** (UCE Villupuram)\n- **ப்ராஜெக்ட்கள்** (Dentophilic, ON OFF, SIGNOVA AI, CodeAlpha)\n- **திறன்கள்** (Java, Python, AI, DevOps, React, PostgreSQL)\n- **இன்டர்ன்ஷிப் & சான்றிதழ்கள்**\n- **தொடர்பு:** ${p.email}`,
-    hi: `मैं केवल **${p.name}** के सत्यापित पोर्टफोलियो डेटा से जवाब देता हूँ। आप इन विषयों पर पूछ सकते हैं:\n\n- **परिचय एवं शिक्षा** (UCE Villupuram)\n- **प्रोजेक्ट्स** (Dentophilic, ON OFF, SIGNOVA AI, CodeAlpha)\n- **स्किल्स** (Java, Python, AI, DevOps, React, PostgreSQL)\n- **इंटर्नशिप व सर्टिफिकेट्स**\n- **संपर्क:** ${p.email}`,
-    es: `Solo respondo con datos verificados del portafolio de **${p.name}** (*${p.role}*). Pregúntame sobre **proyectos**, **habilidades**, **educación**, **experiencia**, **certificaciones** o **contacto** (${p.email}).`,
-    fr: `Je réponds uniquement à partir du portfolio vérifié de **${p.name}** (*${p.role}*). Demandez-moi des infos sur ses **projets**, **compétences**, **études**, **expérience**, **certifications** ou **contact** (${p.email}).`,
-    de: `Ich antworte ausschließlich auf Basis des verifizierten Portfolios von **${p.name}** (*${p.role}*). Frage mich nach **Projekten**, **Fähigkeiten**, **Ausbildung**, **Erfahrung**, **Zertifikaten** oder **Kontakt** (${p.email}).`,
-  };
-  return {
-    answer: fallback[lang],
-    language: lang,
-    sources: ["Verified Portfolio Index"],
-    followUps,
-  };
+  // Specific certificate queries
+  if (/\b(ibm|cognitive|langgraph|react agent)\b/.test(q)) {
+    const c = verifiedCertifications[0];
+    return reply(`He earned **${c.title}** from ${c.organization} on ${c.issueDate} (Credential ID: \`${c.credentialId}\`). You can verify it here: ${c.verifyUrl}`);
+  }
+  if (/\b(naan mudhalvan|guvi)\b/.test(q)) {
+    const c = verifiedCertifications[3];
+    return reply(`He holds the **${c.title}** from ${c.organization}, issued on ${c.issueDate} (ID: \`${c.credentialId}\`).`);
+  }
+  if (/\b(brand monk|nsdc)\b/.test(q)) {
+    const c = verifiedCertifications[2];
+    return reply(`He received the **${c.title}** from ${c.organization} on ${c.issueDate} (ID: \`${c.credentialId}\`).`);
+  }
+  if (/\b(infosys|scala|big data)\b/.test(q)) {
+    return reply(`Through **Infosys Springboard** (Sep 2026), Dhinesh completed both **Scala Programming** and **Big Data - 301**.`);
+  }
+
+  // Count questions (super crisp!)
+  if (/\b(how many|count|number of|total)\b/.test(q)) {
+    if (/\bproject/.test(q)) {
+      return reply(`He showcases **${verifiedProjects.length} projects**: ${verifiedProjects.map((pr) => pr.title).join(", ")}.`);
+    }
+    if (/\bintern/.test(q)) {
+      return reply(`He has completed **2 internships** — one offline at Zigainfotech (Chennai) and one online at TechnoHacks Solutions.`);
+    }
+    if (/\bcert|credential/.test(q)) {
+      return reply(`He lists **${verifiedCertifications.length} verified credentials** on the portfolio, including IBM AI Agents, Ziga Infotech, Naan Mudhalvan, Brand Monk Academy, Infosys Springboard, and TechnoHacks Solutions.`);
+    }
+    if (/\bskill|tech|language/.test(q)) {
+      return reply(`He lists **${ALL_SKILL_NAMES.length} core skills** across frontend, backend, databases, and AI — anchored in Java, Python, AI engineering, and DevOps practices.`);
+    }
+  }
+
+  // Specific individual projects (natural prose, not robotic dump!)
+  if (/\b(dental|arthi|clinic|dentophilic|hosur|patient|ehr)\b|பல்|क्लिनिक/.test(q)) {
+    const pr = verifiedProjects[0];
+    return reply(
+      localized(lang, {
+        en: `**${pr.title}** is a dual-system platform Dhinesh built for a dental clinic in Hosur — combining a public patient booking website with an internal clinic portal (EHR, PDF invoices, and cross-platform slot locking to prevent double bookings). Live: ${pr.liveUrl} | Code: ${pr.githubUrl}`,
+        ta: `**${pr.title}** என்பது ஓசூர் பல் மருத்துவமனைக்காக தினேஷ் உருவாக்கிய இணையதளம் மற்றும் மேலாண்மை போர்டல் (ஆன்லைன் முன்பதிவு, இரட்டை முன்பதிவைத் தடுக்கும் slot locking, EHR & PDF இன்வாய்ஸ்). நேரலை: ${pr.liveUrl}`,
+        hi: `**${pr.title}** होसुर के एक डेंटल क्लिनिक के लिए बनाया गया ड्यूल-सिस्टम प्लेटफ़ॉर्म है — ऑनलाइन बुकिंग वेबसाइट और क्लिनिक मैनेजमेंट पोर्टल (EHR, PDF बिलिंग, स्लॉट लॉकिंग)। लाइव: ${pr.liveUrl}`,
+        es: `**${pr.title}** es una plataforma de doble sistema para una clínica dental: portal público de citas y gestión clínica interna con EHR y bloqueo de horarios. En vivo: ${pr.liveUrl}`,
+        fr: `**${pr.title}** est une plateforme dentaire double système : prise de rendez-vous publique et gestion clinique interne (EHR, factures PDF). En ligne : ${pr.liveUrl}`,
+        de: `**${pr.title}** ist ein duales Zahnklinik-System mit öffentlicher Terminbuchung und internem Praxismanagement (EHR, Slot-Locking). Live: ${pr.liveUrl}`,
+      })
+    );
+  }
+  if (/\b(onoff|on off|dance|studio|bharatanatyam|madipakkam|gopinath)\b|நடனம்|डांस/.test(q)) {
+    const pr = verifiedProjects[1];
+    return reply(
+      localized(lang, {
+        en: `**${pr.title}** is a responsive website for a dance studio in Madipakkam, Chennai, featuring Western and Classical Bharatanatyam masters, age-grouped batch timetables, gallery, and admissions enquiries. Live: ${pr.liveUrl} | Code: ${pr.githubUrl}`,
+        ta: `**${pr.title}** என்பது சென்னை மடிப்பாக்கத்தில் உள்ள நடனப் பள்ளிக்கான இணையதளம் — Western & Bharatanatyam பயிற்சியாளர்கள், வகுப்பு அட்டவணைகள் மற்றும் சேர்க்கை விவரங்கள். நேரலை: ${pr.liveUrl}`,
+        hi: `**${pr.title}** चेन्नई के एक डांस स्टूडियो की रिस्पॉन्सिव वेबसाइट है — ट्रेनर्स, बैच शेड्यूल और एडमिशन पूछताछ के साथ। लाइव: ${pr.liveUrl}`,
+        es: `**${pr.title}** es el sitio web responsivo para un estudio de danza en Chennai con horarios, profesores y consultas. En vivo: ${pr.liveUrl}`,
+        fr: `**${pr.title}** est le site web responsive d'un studio de danse à Chennai avec horaires, professeurs et inscriptions. En ligne : ${pr.liveUrl}`,
+        de: `**${pr.title}** ist eine responsive Website für ein Tanzstudio in Chennai mit Kursplänen und Trainern. Live: ${pr.liveUrl}`,
+      })
+    );
+  }
+  if (/\b(signova|sign language|isl|mediapipe|avatar|landmark)\b|சைகை|साइन/.test(q)) {
+    const pr = verifiedProjects[2];
+    return reply(
+      localized(lang, {
+        en: `**${pr.title}** is Dhinesh's AI research system for Indian Sign Language. It pairs MediaPipe Holistic (543 landmarks) and FastAPI WebSockets with PyTorch sequence models, PostgreSQL, and a Three.js 3D signing avatar prototype. Live: ${pr.liveUrl} | Code: ${pr.githubUrl}`,
+        ta: `**${pr.title}** என்பது இந்திய சைகை மொழிக்கான (ISL) AI ஆராய்ச்சி அமைப்பு — MediaPipe Holistic (543 landmarks), FastAPI WebSockets, PyTorch, PostgreSQL மற்றும் Three.js 3D Avatar முன்னோட்டம். நேரலை: ${pr.liveUrl}`,
+        hi: `**${pr.title}** Indian Sign Language के लिए एक AI रिसर्च सिस्टम है — MediaPipe Holistic (543 लैंडमार्क्स), FastAPI WebSockets, PyTorch, PostgreSQL और Three.js 3D अवतार प्रोटोटाइप। लाइव: ${pr.liveUrl}`,
+        es: `**${pr.title}** es su sistema de IA para Lengua de Señas India con MediaPipe Holistic, FastAPI WebSockets, PyTorch, PostgreSQL y un avatar 3D Three.js. En vivo: ${pr.liveUrl}`,
+        fr: `**${pr.title}** est son système IA pour la langue des signes indienne avec MediaPipe Holistic, FastAPI WebSockets, PyTorch, PostgreSQL et un avatar 3D Three.js. En ligne : ${pr.liveUrl}`,
+        de: `**${pr.title}** ist ein KI-Forschungssystem für Indian Sign Language mit MediaPipe Holistic, FastAPI WebSockets, PyTorch, PostgreSQL und einem Three.js 3D-Avatar. Live: ${pr.liveUrl}`,
+      })
+    );
+  }
+  if (/\b(translat|edge-tts|tts|language tool)\b|மொழிபெயர்|अनुवाद/.test(q)) {
+    const pr = verifiedProjects[3];
+    return reply(`**${pr.title}** is a multi-engine FastAPI translator supporting 38+ languages with auto-detection, neural text-to-speech (\`edge-tts\`), dark/light mode, and translation history. Code: ${pr.githubUrl}`);
+  }
+  if (/\b(music|lstm|midi|wav|piano)\b|இசை|संगीत/.test(q)) {
+    const pr = verifiedProjects[4];
+    return reply(`**${pr.title}** is an interactive PyTorch LSTM music studio built with \`music21\` and FastAPI that trains on Classical and Jazz MIDI data and exports playable WAV/MIDI files with a Piano Roll visualizer. Code: ${pr.githubUrl}`);
+  }
+  if (/\b(this portfolio|this site|this website|developer platform)\b/.test(q)) {
+    return reply(`This site is built with React 19, TypeScript, Tailwind CSS v4, Vite 8, Framer Motion, Zod v4, and pre-rendered route SEO with Schema.org \`Person\` JSON-LD. Code: https://github.com/dhineshkumar-devx/dhinesh-portfolio`);
+  }
+
+  // Specific skill check ("does he know X?")
+  const specificSkillMatch = q.match(/\b(know|use|uses|experience with|good at|familiar with|expert in)\s+([a-z0-9+#./ -]{1,20})/);
+  if (specificSkillMatch) {
+    const asked = specificSkillMatch[2].trim();
+    const matched = ALL_SKILL_NAMES.find((s) => s.toLowerCase().includes(asked) || asked.includes(s.toLowerCase().replace(".js", "")));
+    if (matched) {
+      return reply(`Yes! **${matched}** is part of Dhinesh's verified tech stack.`);
+    }
+    if (/\b(kubernetes|k8s|terraform|jenkins|aws|azure|gcp|spring|spring boot|next ?js|graphql|redis|rust|go|golang|flutter|swift|kotlin)\b/.test(asked)) {
+      return reply(`I don't see **${asked}** listed among Dhinesh's verified skills right now — his stack focuses on Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, AI/LLMs, and Git/GitHub Actions/Vercel DevOps workflows.`);
+    }
+  }
+
+  // 3. Broad conversational answers (human, concise!)
+  if (/\b(project|projects|built|made|apps|showcase|work)\b|திட்டம்|ப்ராஜெக்ட்|प्रोजेक्ट|proyecto|projet|projekt/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh has built 6 featured projects:\n\n- **Dr. Arthi's Dentophilic Centre** — dental clinic website & practice portal (${verifiedProjects[0].liveUrl})\n- **ON OFF Dance Studio** — responsive studio site in Chennai (${verifiedProjects[1].liveUrl})\n- **SIGNOVA AI** — Indian Sign Language AI & 3D avatar prototype (${verifiedProjects[2].liveUrl})\n- **Language Translation Tool** — FastAPI + Neural TTS translator\n- **Music Generation with AI** — PyTorch LSTM MIDI/WAV studio\n- **This Portfolio** — React 19 + SEO identity platform\n\nAsk about any one of them if you want the details!`,
+        ta: `தினேஷ் உருவாக்கிய முக்கிய 6 ப்ராஜெக்ட்கள்: **Dr. Arthi's Dentophilic Centre**, **ON OFF Dance Studio**, **SIGNOVA AI**, **Language Translation Tool**, **Music Generation with AI**, மற்றும் இந்த **Portfolio**. இதில் எதைப் பற்றி வேண்டுமானாலும் கேளுங்கள்!`,
+        hi: `दिनेश के 6 प्रमुख प्रोजेक्ट्स हैं: **Dr. Arthi's Dentophilic Centre**, **ON OFF Dance Studio**, **SIGNOVA AI**, **Language Translation Tool**, **Music Generation with AI**, और यह **Portfolio**। किसी भी प्रोजेक्ट के बारे में पूछ सकते हैं!`,
+        es: `Sus 6 proyectos destacados son **Dr. Arthi's Dentophilic Centre**, **ON OFF Dance Studio**, **SIGNOVA AI**, **Language Translation Tool**, **Music Generation with AI** y este **Portafolio**. ¡Pregúntame por cualquiera!`,
+        fr: `Ses 6 projets principaux sont **Dr. Arthi's Dentophilic Centre**, **ON OFF Dance Studio**, **SIGNOVA AI**, **Language Translation Tool**, **Music Generation with AI** et ce **Portfolio**.`,
+        de: `Seine 6 Hauptprojekte sind **Dr. Arthi's Dentophilic Centre**, **ON OFF Dance Studio**, **SIGNOVA AI**, **Language Translation Tool**, **Music Generation with AI** und dieses **Portfolio**.`,
+      })
+    );
+  }
+
+  if (/\b(intern|internship|internships|experience|work history)\b|அனுபவம்|இன்டர்ன்|इंटर्नशिप|अनुभव|experienc|erfahrung/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh has completed two internships: a one-month offline internship at **Zigainfotech (Chennai)** working with React.js, PostgreSQL, Supabase, and REST APIs, and an online internship at **TechnoHacks Solutions**. He also built live client websites for a dental clinic in Hosur and a dance studio in Chennai.`,
+        ta: `தினேஷ் இரண்டு இன்டர்ன்ஷிப் செய்துள்ளார்: **Zigainfotech (சென்னை)** நிறுவனத்தில் 1 மாத நேரடி இன்டர்ன்ஷிப் மற்றும் **TechnoHacks Solutions** நிறுவனத்தில் ஆன்லைன் இன்டர்ன்ஷிப். மேலும் இரண்டு கிளையன்ட் இணையதளங்களையும் உருவாக்கியுள்ளார்.`,
+        hi: `दिनेश ने दो इंटर्नशिप पूरी की हैं: चेन्नई में **Zigainfotech** (1 माह ऑफलाइन) और **TechnoHacks Solutions** (ऑनलाइन)। इसके अलावा उन्होंने दो लाइव क्लाइंट वेबसाइट्स भी बनाई हैं।`,
+        es: `Ha realizado dos prácticas: **Zigainfotech (Chennai)** presencial de 1 mes y **TechnoHacks Solutions** en línea, además de dos sitios web reales para clientes.`,
+        fr: `Il a effectué deux stages : **Zigainfotech (Chennai)** en présentiel (1 mois) et **TechnoHacks Solutions** en ligne, plus deux sites clients en production.`,
+        de: `Er hat zwei Praktika absolviert: **Zigainfotech (Chennai)** vor Ort (1 Monat) und **TechnoHacks Solutions** online, sowie zwei Live-Kundenwebsites.`,
+      })
+    );
+  }
+
+  if (/\b(cert|certification|certifications|credential|credentials|badge)\b|சான்றிதழ்|प्रमाणपत्र|certific|zertifikat/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `He holds verified credentials including **Fundamentals of AI Agents** (IBM Skills Network / Cognitive Class), **UI and UX Design** (Naan Mudhalvan & GUVI), **UI/UX Participation** (Brand Monk Academy & NSDC), **Scala Programming & Big Data - 301** (Infosys Springboard), plus his internship certificates from **Ziga Infotech** and **TechnoHacks Solutions**.`,
+        ta: `அவரிடம் **IBM Skills Network (Fundamentals of AI Agents)**, **Naan Mudhalvan & GUVI (UI/UX)**, **Brand Monk Academy**, **Infosys Springboard (Scala & Big Data - 301)**, மற்றும் **Ziga Infotech / TechnoHacks** இன்டர்ன்ஷிப் சான்றிதழ்கள் உள்ளன.`,
+        hi: `उनके पास **IBM Skills Network (Fundamentals of AI Agents)**, **Naan Mudhalvan & GUVI (UI/UX)**, **Brand Monk Academy**, **Infosys Springboard (Scala & Big Data - 301)** और **Ziga Infotech / TechnoHacks** के इंटर्नशिप सर्टिफिकेट्स हैं।`,
+        es: `Cuenta con certificaciones de **IBM Skills Network (AI Agents)**, **Naan Mudhalvan & GUVI (UI/UX)**, **Brand Monk Academy**, **Infosys Springboard** y sus certificados de prácticas.`,
+        fr: `Il détient des certifications de **IBM Skills Network (AI Agents)**, **Naan Mudhalvan & GUVI (UI/UX)**, **Brand Monk Academy**, **Infosys Springboard** et ses attestations de stage.`,
+        de: `Er besitzt Zertifikate von **IBM Skills Network (AI Agents)**, **Naan Mudhalvan & GUVI (UI/UX)**, **Brand Monk Academy**, **Infosys Springboard** sowie Praktikumszertifikate.`,
+      })
+    );
+  }
+
+  if (/\b(education|study|academic|background|qualification)\b|கல்வி|पढ़ाई|शिक्षा|educac|études|ausbildung/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh is pursuing his **B.Tech in Information Technology** at **University College of Engineering, Villupuram** (2023 – Present). Earlier, he completed HSC (2023, **86.5%**) and SSLC (2021) at VRP Higher Secondary School, Villupuram.`,
+        ta: `தினேஷ் **University College of Engineering, Villupuram**-இல் **B.Tech IT** (2023 – தற்போது) படித்து வருகிறார். முன்னதாக VRP Higher Secondary School-இல் HSC (86.5%) மற்றும் SSLC முடித்தார்.`,
+        hi: `दिनेश **University College of Engineering, Villupuram** से **B.Tech IT** (2023 – वर्तमान) कर रहे हैं। इससे पहले उन्होंने VRP Higher Secondary School से HSC (86.5%) और SSLC पूरी की।`,
+        es: `Estudia **B.Tech IT** en **University College of Engineering, Villupuram** (2023 – actualidad). Terminó HSC (86.5%) en VRP Higher Secondary School.`,
+        fr: `Il étudie en **B.Tech IT** à **University College of Engineering, Villupuram** (2023 – présent), après son HSC (86,5 %) à VRP Higher Secondary School.`,
+        de: `Er studiert **B.Tech IT** an der **University College of Engineering, Villupuram** (2023 – heute), zuvor HSC (86,5 %) an der VRP Higher Secondary School.`,
+      })
+    );
+  }
+
+  if (/\b(skill|skills|tech|stack|languages|tools|framework|database|devops|java|python|react|node|postgres|mysql|mongo|ai|llm|agent|ui\/ux|figma|html|css|javascript|typescript)\b|திறன்|கौशल|habilidades|compétences|fähigkeiten/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `Dhinesh works across **Java**, **Python**, **C**, **JavaScript/TypeScript**, **React.js**, **Node.js**, **Express.js**, and **FastAPI** — backed by **PostgreSQL**, **MySQL**, **MongoDB**, and **Supabase**. On the AI & DevOps side, he focuses on **agentic AI/LLM workflows**, **MediaPipe + PyTorch**, **Git/GitHub Actions**, **Vercel**, and security-first web delivery.`,
+        ta: `தினேஷின் முக்கிய திறன்கள்: **Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB, Supabase**, மேலும் **AI/LLM ஆர்க்கிடெக்சர், MediaPipe, PyTorch, GitHub Actions மற்றும் Vercel DevOps**.`,
+        hi: `दिनेश की मुख्य स्किल्स हैं: **Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB, Supabase**, और साथ में **AI/LLM, MediaPipe, PyTorch, GitHub Actions व Vercel DevOps**.`,
+        es: `Su stack incluye **Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB**, además de **IA/LLM, MediaPipe, PyTorch y DevOps con GitHub Actions y Vercel**.`,
+        fr: `Sa stack couvre **Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB**, ainsi que **IA/LLM, MediaPipe, PyTorch et DevOps (GitHub Actions, Vercel)**.`,
+        de: `Sein Stack umfasst **Java, Python, C, JavaScript/TypeScript, React.js, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB**, sowie **KI/LLM, MediaPipe, PyTorch und DevOps (GitHub Actions, Vercel)**.`,
+      })
+    );
+  }
+
+  if (/\b(article|articles|blog|post|posts|writing)\b|கட்டுரை|लेख|artículo|artikel/.test(q)) {
+    return reply(`He has written **${verifiedBlogPosts.length} technical articles** covering dual-system dental clinic booking architecture, SIGNOVA AI's 3D ISL pipeline, and security-first developer platform design. You can read them all on **/articles**.`);
+  }
+
+  if (/\b(contact|reach|connect|social|links)\b|தொடர்பு|संपर्क|contacto|contacter|kontakt/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `You can reach Dhinesh at **${p.email}**, check his code on **${p.githubUrl}**, or connect on **${p.linkedinUrl}**.`,
+        ta: `தினேஷைத் தொடர்பு கொள்ள: **${p.email}**, GitHub: ${p.githubUrl}, LinkedIn: ${p.linkedinUrl}`,
+        hi: `संपर्क करें: **${p.email}**, GitHub: ${p.githubUrl}, LinkedIn: ${p.linkedinUrl}`,
+        es: `Puedes contactarlo en **${p.email}**, GitHub: ${p.githubUrl} o LinkedIn: ${p.linkedinUrl}.`,
+        fr: `Contactez-le à **${p.email}**, GitHub : ${p.githubUrl} ou LinkedIn : ${p.linkedinUrl}.`,
+        de: `Du erreichst ihn unter **${p.email}**, GitHub: ${p.githubUrl} oder LinkedIn: ${p.linkedinUrl}.`,
+      })
+    );
+  }
+
+  if (/\b(who|about|intro|introduce|dhinesh|bio|summary|profile|tell me|yourself)\b|யாரு|யார்|பற்றி|कौन|परिचय|quien|quién|qui|wer|über/.test(q)) {
+    return reply(
+      localized(lang, {
+        en: `**${p.name}** (${p.alternateName}) is a **Java Developer, AI Engineer & Architect, and DevOps Engineer** from Villupuram, Tamil Nadu. He's currently completing his B.Tech in Information Technology at University College of Engineering, Villupuram, and builds practical backend systems, AI/LLM applications, and live client web platforms.`,
+        ta: `**${p.name}** (*${p.alternateName}*) விழுப்புரத்தைச் சேர்ந்த ஒரு **Java Developer, AI Engineer & Architect, மற்றும் DevOps Engineer**. இவர் UCE Villupuram கல்லூரியில் B.Tech IT பயின்று வருகிறார்.`,
+        hi: `**${p.name}** (*${p.alternateName}*) विल्लुपुरम, तमिलनाडु से एक **Java Developer, AI Engineer & Architect, और DevOps Engineer** हैं। वह UCE Villupuram से B.Tech IT कर रहे हैं।`,
+        es: `**${p.name}** (*${p.alternateName}*) es un **Java Developer, AI Engineer & Architect y DevOps Engineer** de Tamil Nadu, India, estudiante de B.Tech IT en UCE Villupuram.`,
+        fr: `**${p.name}** (*${p.alternateName}*) est un **Java Developer, AI Engineer & Architect et DevOps Engineer** basé à Villupuram, étudiant en B.Tech IT à UCE Villupuram.`,
+        de: `**${p.name}** (*${p.alternateName}*) ist ein **Java Developer, AI Engineer & Architect und DevOps Engineer** aus Tamil Nadu, Indien, und studiert B.Tech IT an der UCE Villupuram.`,
+      })
+    );
+  }
+
+  // Natural human fallback (short, friendly, not robotic!)
+  return reply(
+    localized(lang, {
+      en: `I'm here to answer questions about **Dhinesh Kumar's** portfolio — try asking about his name, skills, projects (like SIGNOVA AI or Dentophilic), education, internships, certifications, or how to contact him.`,
+      ta: `**தினேஷ் குமார்** பற்றிய எதை வேண்டுமானாலும் கேளுங்கள் — பெயர், திறன்கள், ப்ராஜெக்ட்கள், கல்வி, இன்டர்ன்ஷிப், சான்றிதழ்கள் அல்லது தொடர்பு விவரம்.`,
+      hi: `आप **दिनेश कुमार** के बारे में कुछ भी पूछ सकते हैं — नाम, स्किल्स, प्रोजेक्ट्स, पढ़ाई, इंटर्नशिप, सर्टिफिकेट्स या संपर्क।`,
+      es: `Puedo responder sobre **Dhinesh Kumar**: nombre, habilidades, proyectos, educación, experiencia, certificaciones o contacto.`,
+      fr: `Je peux répondre sur **Dhinesh Kumar** : nom, compétences, projets, études, expérience, certifications ou contact.`,
+      de: `Ich beantworte gerne Fragen zu **Dhinesh Kumar**: Name, Fähigkeiten, Projekte, Studium, Erfahrung, Zertifikate oder Kontakt.`,
+    })
+  );
 }
