@@ -11,7 +11,7 @@
       "destination": "/api/index.ts"
     },
     {
-      "source": "/((?!api/|assets/|projects/|images/|favicon\\.svg|site\\.webmanifest|resume\\.pdf|robots\\.txt|sitemap\\.xml|og-image\\.png).*)",
+      "source": "/((?!api/|assets/|projects/|images/|favicon\\.svg|site\\.webmanifest|resume\\.pdf|robots\\.txt|sitemap\\.xml|og-image\\.png|google15bc698e7d030374\\.html).*)",
       "destination": "/index.html"
     }
   ],
