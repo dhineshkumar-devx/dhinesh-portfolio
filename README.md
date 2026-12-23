@@ -1,16 +1,62 @@
-# React + Vite
+# Dhinesh Kumar — Java Developer | AI Engineer & Architect | DevOps Engineer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Express](https://img.shields.io/badge/Express-5-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Currently, two official plugins are available:
+> Multi-page personal portfolio and Google Search identity platform for **Dhinesh Kumar** (`Dhinesh Kumar G`) — **Java Developer | AI Engineer & Architect | DevOps Engineer**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Live Portfolio:** [https://dhinesh-kumar.vercel.app/](https://dhinesh-kumar.vercel.app/)
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Architecture & Routes
 
-## Expanding the ESLint configuration
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Professional identity, verified portrait, featured work, core capabilities & navigation |
+| `/about` | Verified biography, education (UCE Villupuram), interests & career snapshot |
+| `/projects` | Filterable showcase of verified client & AI projects |
+| `/projects/:slug` | Detailed case studies with architecture, features, screenshots & links |
+| `/skills` | Organized technical skills across Java, AI Engineering & Architecture, DevOps, and Web |
+| `/experience` | Verified internships (Zigainfotech Chennai, TechnoHacks Solutions) & client deliveries |
+| `/articles` | Original technical articles (legacy `/blog` URLs redirect here cleanly) |
+| `/articles/:slug` | Article detail pages with `TechArticle` structured data & safe markdown rendering |
+| `/ai-lab` | Grounded AI Portfolio Assistant, developer terminal & AI experiments |
+| `/certifications` | Verified certificates (IBM AI Agents, Ziga Infotech, Naan Mudhalvan, Brand Monk, Infosys) |
+| `/contact` | Zod v4-validated, rate-limited enquiry form with honeypot spam defense |
+| `/admin/login` & `/admin/dashboard` | Protected CMS portal (`noindex, nofollow`, HTTP-only cookies & PostgreSQL) |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## Technical SEO & Google Search Identity
+
+- **Homepage Title**: `Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer`
+- **Profile Image**: Verified photograph served publicly at `/images/dhinesh-kumar.jpg`, used across the site, Open Graph/Twitter cards, and Schema.org `Person.image`.
+- **Schema.org JSON-LD `@graph`**: Consistent `Person` (`#person`, `alternateName: "Dhinesh Kumar G"`, `jobTitle: "Java Developer, AI Engineer & Architect, DevOps Engineer"`), `WebSite` (`#website`), page subtypes, `BreadcrumbList`, `SoftwareSourceCode`, and `TechArticle`.
+- **Build-Time Pre-Rendered Route HTML & Sitemap**: `scripts/generate-seo-files.mjs` outputs `public/sitemap.xml`, `dist/sitemap.xml` (18 canonical URLs), and per-route `dist/<route>/index.html` metadata.
+- **Robots & Clean URLs**: `public/robots.txt` allows public pages/assets and disallows `/admin/` and `/api/`. `vercel.json` enforces `"cleanUrls": true` and `"trailingSlash": false`.
+
+---
+
+## Security & Backend Highlights
+
+- **Zod v4 Validation**: Strict schema validation with bounded string and array caps on all public and admin endpoints.
+- **HTTP-Only Cookie Sessions**: Admin authentication hashes passwords with `bcryptjs` and persists hashed session tokens in PostgreSQL (`Session` model).
+- **Hardened Headers & Rate Limiting**: `helmet`, strict `cors`, `express-rate-limit`, `100kb` JSON body limit, and CSP/HSTS/X-Frame-Options headers in `vercel.json`.
+- **Patched Transitive Deps**: `effect` overridden to `^3.22.6` (patching GHSA-7589-6fvf-x4pw).
+
+---
+
+## Local Setup & Verification
+
+```bash
+npm install
+npm run lint
+npm run build
+npm run build:server
+npm test
+```

@@ -1,0 +1,17 @@
+{
+  "name": "Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer",
+  "short_name": "Dhinesh Kumar",
+  "description": "Dhinesh Kumar is a Java Developer, AI Engineer & Architect, and DevOps Engineer building reliable backend systems, AI-powered applications, and scalable cloud-ready web platforms.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
