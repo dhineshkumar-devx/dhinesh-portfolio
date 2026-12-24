@@ -88,7 +88,7 @@ const ROUTES = [
     path: "/about",
     title: "About Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer",
     description:
-      "Learn about Dhinesh Kumar (Dhinesh Kumar G) — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram.",
+      "Learn about Dhinesh Kumar — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram.",
     pageType: "AboutPage",
     priority: "0.9",
     changefreq: "monthly",

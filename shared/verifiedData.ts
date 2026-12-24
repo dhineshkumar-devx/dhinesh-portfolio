@@ -112,7 +112,7 @@ export const verifiedProfile: ProfileData = {
   subheadline:
     "Dhinesh Kumar is a Java Developer, AI Engineer & Architect, and DevOps Engineer building reliable backend systems, AI-powered applications, and scalable cloud-ready web platforms.",
   summary:
-    "Dhinesh Kumar (Dhinesh Kumar G) is a Java Developer, AI Engineer & Architect, and DevOps Engineer pursuing B.Tech in Information Technology at University College of Engineering, Villupuram. He focuses on Java and Python backend engineering, agentic AI and LLM system architecture, modern deployment practices, relational databases (PostgreSQL & MySQL), and UI/UX design.",
+    "Dhinesh Kumar is a Java Developer, AI Engineer & Architect, and DevOps Engineer pursuing B.Tech in Information Technology at University College of Engineering, Villupuram. He focuses on Java and Python backend engineering, agentic AI and LLM system architecture, modern deployment practices, relational databases (PostgreSQL & MySQL), and UI/UX design.",
   email: "dineshgopu2311@gmail.com",
   location: "Villupuram, Tamil Nadu, India",
   degree: "B.Tech — Information Technology",

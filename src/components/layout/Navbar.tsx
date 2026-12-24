@@ -55,9 +55,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 font-mono-tech text-sm font-bold text-white shadow-md shadow-cyan-500/20">
             DK
           </span>
-          <span>
-            Dhinesh<span className="text-cyan-400">.</span>
-          </span>
+          <span>Dhinesh</span>
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">

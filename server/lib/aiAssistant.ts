@@ -49,7 +49,7 @@ function buildKnowledgeContext(): string {
     .join("\n");
 
   return [
-    `IDENTITY: ${verifiedProfile.name} (${verifiedProfile.alternateName}) — ${verifiedProfile.role}. ${verifiedProfile.summary}`,
+    `IDENTITY: ${verifiedProfile.name} — ${verifiedProfile.role}. ${verifiedProfile.summary}`,
     `LOCATION: ${verifiedProfile.location}. EMAIL: ${verifiedProfile.email}. GITHUB: ${verifiedProfile.githubUrl}. LINKEDIN: ${verifiedProfile.linkedinUrl}. PORTFOLIO: ${verifiedProfile.portfolioUrl}`,
     `EDUCATION:\n${eduList}`,
     `SKILLS:\n${skillsList}`,

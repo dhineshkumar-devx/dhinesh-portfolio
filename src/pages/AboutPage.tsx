@@ -29,7 +29,7 @@ export default function AboutPage() {
     <>
       <PageMeta
         title="About Dhinesh Kumar | Java Developer | AI Engineer & Architect | DevOps Engineer"
-        description="Learn about Dhinesh Kumar (Dhinesh Kumar G) — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram."
+        description="Learn about Dhinesh Kumar — Java Developer, AI Engineer & Architect, and DevOps Engineer studying B.Tech Information Technology at University College of Engineering, Villupuram."
         path="/about"
         pageType="AboutPage"
         breadcrumbs={[
@@ -92,8 +92,7 @@ export default function AboutPage() {
               </h3>
               <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                 <p>
-                  I am <strong>Dhinesh Kumar</strong> (also credited as{" "}
-                  <strong>Dhinesh Kumar G</strong>) — a{" "}
+                  I am <strong>Dhinesh Kumar</strong> — a{" "}
                   <strong>Java Developer</strong>,{" "}
                   <strong>AI Engineer &amp; Architect</strong>, and{" "}
                   <strong>DevOps Engineer</strong> pursuing final-year{" "}

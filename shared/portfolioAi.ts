@@ -150,12 +150,12 @@ export function answerPortfolioQuestion(
   ) {
     return reply(
       localized(lang, {
-        en: `His name is **${p.name}** (also known as **${p.alternateName}**).`,
-        ta: `அவருடைய பெயர் **${p.name}** (**${p.alternateName}** என்றும் அழைக்கப்படுகிறார்).`,
-        hi: `उनका नाम **${p.name}** है (उन्हें **${p.alternateName}** के नाम से भी जाना जाता है)।`,
-        es: `Se llama **${p.name}** (también conocido como **${p.alternateName}**).`,
-        fr: `Il s'appelle **${p.name}** (aussi connu sous le nom de **${p.alternateName}**).`,
-        de: `Sein Name ist **${p.name}** (auch bekannt als **${p.alternateName}**).`,
+        en: `His name is **${p.name}**.`,
+        ta: `அவருடைய பெயர் **${p.name}**.`,
+        hi: `उनका नाम **${p.name}** है।`,
+        es: `Se llama **${p.name}**.`,
+        fr: `Il s'appelle **${p.name}**.`,
+        de: `Sein Name ist **${p.name}**.`,
       })
     );
   }
@@ -508,12 +508,12 @@ export function answerPortfolioQuestion(
   if (/\b(who|about|intro|introduce|dhinesh|bio|summary|profile|tell me|yourself)\b|யாரு|யார்|பற்றி|कौन|परिचय|quien|quién|qui|wer|über/.test(q)) {
     return reply(
       localized(lang, {
-        en: `**${p.name}** (${p.alternateName}) is a **Java Developer, AI Engineer & Architect, and DevOps Engineer** from Villupuram, Tamil Nadu. He's currently completing his B.Tech in Information Technology at University College of Engineering, Villupuram, and builds practical backend systems, AI/LLM applications, and live client web platforms.`,
-        ta: `**${p.name}** (*${p.alternateName}*) விழுப்புரத்தைச் சேர்ந்த ஒரு **Java Developer, AI Engineer & Architect, மற்றும் DevOps Engineer**. இவர் UCE Villupuram கல்லூரியில் B.Tech IT பயின்று வருகிறார்.`,
-        hi: `**${p.name}** (*${p.alternateName}*) विल्लुपुरम, तमिलनाडु से एक **Java Developer, AI Engineer & Architect, और DevOps Engineer** हैं। वह UCE Villupuram से B.Tech IT कर रहे हैं।`,
-        es: `**${p.name}** (*${p.alternateName}*) es un **Java Developer, AI Engineer & Architect y DevOps Engineer** de Tamil Nadu, India, estudiante de B.Tech IT en UCE Villupuram.`,
-        fr: `**${p.name}** (*${p.alternateName}*) est un **Java Developer, AI Engineer & Architect et DevOps Engineer** basé à Villupuram, étudiant en B.Tech IT à UCE Villupuram.`,
-        de: `**${p.name}** (*${p.alternateName}*) ist ein **Java Developer, AI Engineer & Architect und DevOps Engineer** aus Tamil Nadu, Indien, und studiert B.Tech IT an der UCE Villupuram.`,
+        en: `**${p.name}** is a **Java Developer, AI Engineer & Architect, and DevOps Engineer** from Villupuram, Tamil Nadu. He's currently completing his B.Tech in Information Technology at University College of Engineering, Villupuram, and builds practical backend systems, AI/LLM applications, and live client web platforms.`,
+        ta: `**${p.name}** விழுப்புரத்தைச் சேர்ந்த ஒரு **Java Developer, AI Engineer & Architect, மற்றும் DevOps Engineer**. இவர் UCE Villupuram கல்லூரியில் B.Tech IT பயின்று வருகிறார்.`,
+        hi: `**${p.name}** विल्लुपुरम, तमिलनाडु से एक **Java Developer, AI Engineer & Architect, और DevOps Engineer** हैं। वह UCE Villupuram से B.Tech IT कर रहे हैं।`,
+        es: `**${p.name}** es un **Java Developer, AI Engineer & Architect y DevOps Engineer** de Tamil Nadu, India, estudiante de B.Tech IT en UCE Villupuram.`,
+        fr: `**${p.name}** est un **Java Developer, AI Engineer & Architect et DevOps Engineer** basé à Villupuram, étudiant en B.Tech IT à UCE Villupuram.`,
+        de: `**${p.name}** ist ein **Java Developer, AI Engineer & Architect und DevOps Engineer** aus Tamil Nadu, Indien, und studiert B.Tech IT an der UCE Villupuram.`,
       })
     );
   }

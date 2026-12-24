@@ -87,7 +87,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row">
-          <p>© {new Date().getFullYear()} {profile.name} ({profile.alternateName}) · {profile.location}</p>
+          <p>© {new Date().getFullYear()} {profile.name} · {profile.location}</p>
           <button
             type="button"
             onClick={scrollTop}
